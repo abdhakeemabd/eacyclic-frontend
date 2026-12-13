@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Search, ShoppingBag, Heart, User, Menu, X } from 'lucide-react';
-import Swal from 'sweetalert2';
+import { showConfirm } from '../utils/swalUtils';
 import { useCart } from '../context/CartContext';
 import { useUser } from '../context/UserContext';
 import { useProducts } from '../context/ProductContext';
@@ -61,18 +61,11 @@ export default function Header() {
 
   const handleLogout = () => {
     setUserMenuOpen(false);
-    Swal.fire({
-      title: 'Sign out?',
-      text: 'Are you sure you want to sign out?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#134e35',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'Yes, Sign Out',
-      customClass: {
-        popup: 'rounded-2xl shadow-xl font-sans'
-      }
-    }).then((result) => {
+    showConfirm(
+      'Sign out?',
+      'Are you sure you want to sign out?',
+      'Yes, Sign Out'
+    ).then((result) => {
       if (result.isConfirmed) {
         logout();
         navigate('/', { replace: true });

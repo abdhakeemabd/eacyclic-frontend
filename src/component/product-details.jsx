@@ -5,6 +5,7 @@ import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
 import { useUser } from '../context/UserContext';
 import ImageLoader from './image-loader';
+import { showSuccess } from '../utils/swalUtils';
 import { 
   getColorHex, 
   getSizeLabel, 
@@ -137,7 +138,7 @@ export default function ProductDetails() {
       }
     } else {
       navigator.clipboard?.writeText(window.location.href);
-      alert('Link copied to clipboard!');
+      showSuccess('Link Copied', 'Product link copied to clipboard.');
     }
   };
 

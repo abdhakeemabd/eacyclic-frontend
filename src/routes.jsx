@@ -46,6 +46,7 @@ const OrderDetails = lazy(() => import('./pages/admin/OrderDetails'));
 import AskCyWidget from './component/AskCyWidget';
 import FloatingWhatsApp from './component/FloatingWhatsApp';
 import CartDrawer from './component/CartDrawer';
+import FeedbackHost from '@/components/shadcn/ui/feedback-host';
 
 // Layout wrapper for public pages
 function PublicLayout({ children }) {
@@ -91,6 +92,7 @@ function HomeRoutes() {
             <BrowserRouter>
               <GoogleAnalytics />
               <ScrollToTop />
+              <FeedbackHost />
               <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div></div>}>
                 <Routes>
                   <Route path='/admin' element={<AdminRedirect />} />

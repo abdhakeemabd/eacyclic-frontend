@@ -5,7 +5,7 @@ import { useUser } from '../context/UserContext';
 import { useCart } from '../context/CartContext';
 import ImageLoader from './image-loader';
 import OTPLoginModal from './OTPLoginModal';
-import { showSuccess } from '../utils/swalUtils';
+import { showSuccess, showConfirm, showInfo } from '../utils/swalUtils';
 import { ordersAPI } from '../utils/api';
 import {
   User,
@@ -39,7 +39,6 @@ import {
   Award,
   Crown
 } from 'lucide-react';
-import Swal from 'sweetalert2';
 
 function Profile() {
   const { user, updateUserProfile, loading, logout, isAuthenticated, isOfflineMode } = useUser();
@@ -192,34 +191,20 @@ function Profile() {
   };
 
   const handleLogout = () => {
-    Swal.fire({
-      title: 'Log out of account?',
-      text: 'Are you sure you want to sign out?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#ea580c',
-      cancelButtonColor: '#64748b',
-      confirmButtonText: 'Yes, Sign Out',
-      customClass: {
-        popup: 'rounded-2xl shadow-xl'
-      }
-    }).then((result) => {
+    showConfirm(
+      'Log out of account?',
+      'Are you sure you want to sign out?',
+      'Yes, Sign Out'
+    ).then((result) => {
       if (result.isConfirmed) {
         logout();
         localStorage.removeItem('userProfile');
         navigate('/', { replace: true });
-        Swal.fire({
-          icon: 'info',
-          title: 'Logged Out',
-          text: 'You have been signed out. Please log in to access your account.',
-          timer: 3500,
-          toast: true,
-          position: 'top-end',
-          showConfirmButton: false,
-          customClass: {
-            popup: 'rounded-2xl shadow-xl border border-slate-200 bg-white font-sans'
-          }
-        });
+        showInfo(
+          'Logged Out',
+          'You have been signed out. Please log in to access your account.',
+          3500
+        );
       }
     });
   };
