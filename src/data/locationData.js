@@ -1,121 +1,46 @@
-// Countries, States, and Territories Data for E-Commerce Addresses
+// India-Only Delivery Location Fallback Data (hydrated from /api/locations Python backend)
 
-export const COUNTRIES = [
-  { code: 'IN', name: 'India', flag: '🇮🇳' },
-  { code: 'AE', name: 'United Arab Emirates', flag: '🇦🇪' },
-  { code: 'US', name: 'United States', flag: '🇺🇸' },
-  { code: 'GB', name: 'United Kingdom', flag: '🇬🇧' },
-  { code: 'SA', name: 'Saudi Arabia', flag: '🇸🇦' },
-  { code: 'QA', name: 'Qatar', flag: '🇶🇦' },
-  { code: 'OM', name: 'Oman', flag: '🇴🇲' },
-  { code: 'KW', name: 'Kuwait', flag: '🇰🇼' },
-  { code: 'BH', name: 'Bahrain', flag: '🇧🇭' },
-  { code: 'SG', name: 'Singapore', flag: '🇸🇬' },
-  { code: 'CA', name: 'Canada', flag: '🇨🇦' },
-  { code: 'AU', name: 'Australia', flag: '🇦🇺' },
-  { code: 'DE', name: 'Germany', flag: '🇩🇪' },
-  { code: 'FR', name: 'France', flag: '🇫🇷' },
-  { code: 'MY', name: 'Malaysia', flag: '🇲🇾' },
-  { code: 'NZ', name: 'New Zealand', flag: '🇳🇿' },
+export const INDIA_STATES = [
+  'Andaman and Nicobar Islands',
+  'Andhra Pradesh',
+  'Arunachal Pradesh',
+  'Assam',
+  'Bihar',
+  'Chandigarh',
+  'Chhattisgarh',
+  'Dadra and Nagar Haveli and Daman and Diu',
+  'Delhi',
+  'Goa',
+  'Gujarat',
+  'Haryana',
+  'Himachal Pradesh',
+  'Jammu and Kashmir',
+  'Jharkhand',
+  'Karnataka',
+  'Kerala',
+  'Ladakh',
+  'Lakshadweep',
+  'Madhya Pradesh',
+  'Maharashtra',
+  'Manipur',
+  'Meghalaya',
+  'Mizoram',
+  'Nagaland',
+  'Odisha',
+  'Puducherry',
+  'Punjab',
+  'Rajasthan',
+  'Sikkim',
+  'Tamil Nadu',
+  'Telangana',
+  'Tripura',
+  'Uttar Pradesh',
+  'Uttarakhand',
+  'West Bengal'
 ];
 
-export const STATES_BY_COUNTRY = {
-  'India': [
-    'Andhra Pradesh',
-    'Arunachal Pradesh',
-    'Assam',
-    'Bihar',
-    'Chhattisgarh',
-    'Goa',
-    'Gujarat',
-    'Haryana',
-    'Himachal Pradesh',
-    'Jharkhand',
-    'Karnataka',
-    'Kerala',
-    'Madhya Pradesh',
-    'Maharashtra',
-    'Manipur',
-    'Meghalaya',
-    'Mizoram',
-    'Nagaland',
-    'Odisha',
-    'Punjab',
-    'Rajasthan',
-    'Sikkim',
-    'Tamil Nadu',
-    'Telangana',
-    'Tripura',
-    'Uttar Pradesh',
-    'Uttarakhand',
-    'West Bengal',
-    'Andaman and Nicobar Islands',
-    'Chandigarh',
-    'Dadra and Nagar Haveli and Daman and Diu',
-    'Delhi',
-    'Jammu and Kashmir',
-    'Ladakh',
-    'Lakshadweep',
-    'Puducherry'
-  ],
-  'United Arab Emirates': [
-    'Abu Dhabi',
-    'Dubai',
-    'Sharjah',
-    'Ajman',
-    'Umm Al Quwain',
-    'Ras Al Khaimah',
-    'Fujairah'
-  ],
-  'United States': [
-    'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado',
-    'Connecticut', 'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho',
-    'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana',
-    'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi',
-    'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey',
-    'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma',
-    'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota',
-    'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington',
-    'West Virginia', 'Wisconsin', 'Wyoming'
-  ],
-  'United Kingdom': [
-    'England', 'Scotland', 'Wales', 'Northern Ireland', 'Greater London'
-  ],
-  'Saudi Arabia': [
-    'Riyadh', 'Makkah', 'Eastern Province', 'Madinah', 'Asir', 'Tabuk', 'Qassim', 'Jazan'
-  ],
-  'Qatar': [
-    'Doha', 'Al Rayyan', 'Al Wakrah', 'Al Khor', 'Umm Salal', 'Al Daayen'
-  ],
-  'Oman': [
-    'Muscat', 'Dhofar', 'Musandam', 'Al Batinah', 'Ad Dakhiliyah', 'Ash Sharqiyah'
-  ],
-  'Kuwait': [
-    'Al Asimah', 'Hawalli', 'Farwaniya', 'Ahmadi', 'Jahra', 'Mubarak Al-Kabeer'
-  ],
-  'Bahrain': [
-    'Capital', 'Muharraq', 'Northern', 'Southern'
-  ],
-  'Singapore': [
-    'Central Region', 'East Region', 'North Region', 'North-East Region', 'West Region'
-  ],
-  'Canada': [
-    'Ontario', 'Quebec', 'British Columbia', 'Alberta', 'Manitoba', 'Nova Scotia', 'Saskatchewan'
-  ],
-  'Australia': [
-    'New South Wales', 'Victoria', 'Queensland', 'Western Australia', 'South Australia', 'Tasmania', 'Australian Capital Territory'
-  ],
-  'Germany': [
-    'Bavaria', 'Berlin', 'Hamburg', 'Hesse', 'North Rhine-Westphalia', 'Saxony', 'Baden-Württemberg'
-  ],
-  'France': [
-    'Île-de-France', 'Auvergne-Rhône-Alpes', 'Nouvelle-Aquitaine', 'Occitanie', 'Provence-Alpes-Côte d\'Azur'
-  ]
-};
-
-export function getStatesForCountry(countryName) {
-  if (!countryName) return STATES_BY_COUNTRY['India'] || [];
-  return STATES_BY_COUNTRY[countryName] || STATES_BY_COUNTRY['India'] || [];
+export function getStatesForCountry() {
+  return INDIA_STATES;
 }
 
 export const DISTRICTS_BY_STATE = {
@@ -312,29 +237,21 @@ export const DISTRICTS_BY_STATE = {
     'Shi Yomi', 'Siang', 'Tawang', 'Tirap', 'Upper Siang', 'Upper Subansiri',
     'West Kameng', 'West Siang', 'Itanagar'
   ],
-  'Sikkim': ['Gangtok', 'Gyalshing', 'Mangan', 'Namchi', 'Pakyong', 'Soreng'],
-
-  // UAE Emirates & Major Areas
-  'Dubai': [
-    'Downtown Dubai', 'Deira', 'Bur Dubai', 'Dubai Marina', 'Business Bay',
-    'Jumeirah', 'Al Barsha', 'Al Qusais', 'Palm Jumeirah', 'Mirdif'
-  ],
-  'Abu Dhabi': [
-    'Abu Dhabi City', 'Al Ain', 'Al Dhafra', 'Yas Island', 'Saadiyat Island',
-    'Musaffah', 'Khalifa City', 'Mohammed Bin Zayed City'
-  ],
-  'Sharjah': [
-    'Sharjah City', 'Al Majaz', 'Al Nahda', 'Al Qasimia', 'Muwailih', 'Khor Fakkan', 'Kalba'
-  ],
-  'Ajman': ['Ajman City', 'Al Nuaimiya', 'Al Rashidiya', 'Al Jurf'],
-  'Ras Al Khaimah': ['RAK City', 'Al Nakheel', 'Al Hamra Village', 'Mina Al Arab'],
-  'Fujairah': ['Fujairah City', 'Dibba Al Fujairah', 'Al Bidya'],
-  'Umm Al Quwain': ['UAQ City', 'Al Salamah', 'Falaj Al Mualla']
+  'Sikkim': ['Gangtok', 'Gyalshing', 'Mangan', 'Namchi', 'Pakyong', 'Soreng']
 };
 
-export function getDistrictsForState(countryName = 'India', stateName = '') {
+export function getDistrictsForState(stateName = '', districtsMap = DISTRICTS_BY_STATE) {
   if (!stateName) return [];
-  return DISTRICTS_BY_STATE[stateName] || [];
+  return districtsMap[stateName] || [];
+}
+
+export function getCitiesForState(stateName = '', districtName = '', citiesMap = {}, districtsMap = DISTRICTS_BY_STATE) {
+  if (!stateName) return [];
+  const citySet = new Set(citiesMap[stateName] || districtsMap[stateName] || []);
+  if (districtName && districtName.trim()) {
+    citySet.add(districtName.trim());
+  }
+  return Array.from(citySet).sort((a, b) => a.localeCompare(b));
 }
 
 

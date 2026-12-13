@@ -12,6 +12,7 @@ export default function SearchableSelect({
   className = '',
   disabled = false,
   allowCustom = false,
+  customHelperText = '',
   renderOption = null
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -108,6 +109,7 @@ export default function SearchableSelect({
           <input
             ref={customInputRef}
             type="text"
+            autoComplete="off"
             disabled={disabled}
             value={value || ''}
             onChange={(e) => {
@@ -223,7 +225,9 @@ export default function SearchableSelect({
                 {allowCustom && value?.trim() ? (
                   <div className="space-y-1">
                     <p className="font-semibold text-gray-800">Custom: &quot;{value.trim()}&quot;</p>
-                    <p className="text-[11px] text-emerald-600 font-medium">✓ Will be saved as your district</p>
+                    <p className="text-[11px] text-emerald-600 font-medium">
+                      {customHelperText || `✓ Will be saved as your ${(label || 'selection').toLowerCase()}`}
+                    </p>
                   </div>
                 ) : (
                   <span>No matching options found</span>

@@ -34,7 +34,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom', 'react-helmet-async'],
-          'ui-vendor': ['framer-motion', 'lucide-react', 'sweetalert2'],
+          'ui-vendor': ['framer-motion', 'lucide-react'],
           'charts-vendor': ['recharts'],
         },
       },
