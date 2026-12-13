@@ -4,7 +4,7 @@ import { useUser } from '../context/UserContext';
 import { useCart } from '../context/CartContext';
 import { showSuccess, showError } from '../utils/swalUtils';
 import ImageLoader from '../component/image-loader';
-import { ordersAPI } from '../utils/api';
+import { ordersAPI, locationsAPI } from '../utils/api';
 import OTPLoginModal from '../component/OTPLoginModal';
 import { 
   Lock, ArrowLeft, Check, Minus, Plus,
@@ -12,7 +12,7 @@ import {
   Home, Building2, MapPin, MoreHorizontal, Edit2, Trash2, X
 } from 'lucide-react';
 import SearchableSelect from '../component/SearchableSelect';
-import { COUNTRIES, getStatesForCountry, getDistrictsForState } from '../data/locationData';
+import { INDIA_STATES, DISTRICTS_BY_STATE, getDistrictsForState, getCitiesForState } from '../data/locationData';
 
 export default function Checkout() {
   const location = useLocation();
@@ -82,8 +82,8 @@ export default function Checkout() {
 
   // Default address template for modal
   const defaultModalAddress = {
-    name: user?.name || '',
-    phone: user?.phone || '',
+    name: '',
+    phone: '',
     houseName: '',
     area: '',
     country: 'India',
@@ -107,49 +107,77 @@ export default function Checkout() {
   }, [activeMenuId]);
 
   // Form data for when user enters a custom address without saved addresses
-  // Pre-fills from user profile OR last guest checkout so repeat buyers can reorder in seconds
-  const [formData, setFormData] = useState(() => {
-    let lastGuest = {};
-    try {
-      const savedGuest = localStorage.getItem('eacyclic_last_shipping');
-      if (savedGuest) lastGuest = JSON.parse(savedGuest) || {};
-    } catch {
-      // Ignore localStorage parse error
-    }
-    return {
-      name: user?.name || lastGuest.name || '',
-      phone: user?.phone || lastGuest.phone || '',
-      houseName: user?.address || lastGuest.houseName || '',
-      area: lastGuest.area || '',
-      city: lastGuest.city || '',
-      district: lastGuest.district || '',
-      state: lastGuest.state || '',
-      country: lastGuest.country || 'India',
-      pincode: lastGuest.pincode || '',
-      type: lastGuest.type || 'HOME',
-      email: user?.email || lastGuest.email || '',
-      saveToProfile: true
-    };
-  });
+  // Pre-fills only the signed-in user's email; all address fields start empty
+  const [formData, setFormData] = useState(() => ({
+    name: '',
+    phone: '',
+    houseName: '',
+    area: '',
+    city: '',
+    district: '',
+    state: '',
+    country: 'India',
+    pincode: '',
+    type: 'HOME',
+    email: user?.email || '',
+    saveToProfile: true
+  }));
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const availableStates = getStatesForCountry(formData.country || 'India');
-  const availableDistricts = getDistrictsForState(formData.country || 'India', formData.state);
-
-  const modalAvailableStates = getStatesForCountry(modalAddressForm.country || 'India');
-  const modalAvailableDistricts = getDistrictsForState(modalAddressForm.country || 'India', modalAddressForm.state);
+  const [locationCatalog, setLocationCatalog] = useState({
+    states: INDIA_STATES,
+    districtsByState: DISTRICTS_BY_STATE,
+    citiesByState: {}
+  });
 
   useEffect(() => {
-    if (user) {
-      setFormData(prev => ({
-        ...prev,
-        name: prev.name || user.name || '',
-        phone: prev.phone || user.phone || '',
-        email: prev.email || user.email || '',
-        houseName: prev.houseName || user.address || ''
-      }));
-    }
-  }, [user]);
+    let isMounted = true;
+    locationsAPI.getIndiaLocations()
+      .then((res) => {
+        const data = res?.data;
+        if (!isMounted || !data) return;
+        setLocationCatalog({
+          states: Array.isArray(data.states) && data.states.length > 0 ? data.states : INDIA_STATES,
+          districtsByState: data.districts_by_state && typeof data.districts_by_state === 'object'
+            ? data.districts_by_state
+            : DISTRICTS_BY_STATE,
+          citiesByState: data.cities_by_state && typeof data.cities_by_state === 'object'
+            ? data.cities_by_state
+            : {}
+        });
+      })
+      .catch(() => {
+        // Keep built-in India fallback data if API is temporarily unavailable
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const availableStates = locationCatalog.states;
+  const availableDistricts = getDistrictsForState(formData.state, locationCatalog.districtsByState);
+  const availableCities = getCitiesForState(
+    formData.state,
+    formData.district,
+    locationCatalog.citiesByState,
+    locationCatalog.districtsByState
+  );
+
+  const modalAvailableStates = locationCatalog.states;
+  const modalAvailableDistricts = getDistrictsForState(modalAddressForm.state, locationCatalog.districtsByState);
+  const modalAvailableCities = getCitiesForState(
+    modalAddressForm.state,
+    modalAddressForm.district,
+    locationCatalog.citiesByState,
+    locationCatalog.districtsByState
+  );
+
+  useEffect(() => {
+    setFormData(prev => ({
+      ...prev,
+      email: user?.email || ''
+    }));
+  }, [user?.email]);
 
   useEffect(() => {
     if (items.length === 0) {
@@ -421,18 +449,6 @@ export default function Checkout() {
     };
 
     try {
-      // Persist shipping details locally so repeat buyers don't have to re-type on next order
-      try {
-        localStorage.setItem('eacyclic_last_shipping', JSON.stringify({
-          ...activeAddress,
-          phone: cleanPhone,
-          pincode: cleanPincode,
-          email: orderPayload.customer_email,
-        }));
-      } catch {
-        // Ignore storage write errors
-      }
-
       const response = await ordersAPI.create(orderPayload);
       const savedOrder = response?.data || orderPayload;
 
@@ -602,7 +618,7 @@ export default function Checkout() {
                     </div>
                   )}
 
-                  <form id="checkout-form" onSubmit={handleSubmit} className="space-y-4">
+                  <form id="checkout-form" onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
                     
                     {/* Address Type Pills */}
                     <div>
@@ -636,9 +652,10 @@ export default function Checkout() {
                         required
                         type="text"
                         name="name"
+                        autoComplete="off"
                         value={formData.name}
                         onChange={handleInputChange}
-                        placeholder="First and last name (e.g. John Doe)"
+                        placeholder="Enter full name"
                         className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#134e35] focus:ring-1 focus:ring-[#134e35] text-xs sm:text-sm text-gray-900 outline-none transition-all placeholder-gray-400"
                       />
                     </div>
@@ -652,9 +669,10 @@ export default function Checkout() {
                         <input
                           type="email"
                           name="email"
+                          autoComplete="email"
                           value={formData.email}
                           onChange={handleInputChange}
-                          placeholder="e.g. name@example.com"
+                          placeholder="Enter email address"
                           className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#134e35] focus:ring-1 focus:ring-[#134e35] text-xs sm:text-sm text-gray-900 outline-none transition-all placeholder-gray-400"
                         />
                       </div>
@@ -668,9 +686,10 @@ export default function Checkout() {
                           type="tel"
                           maxLength="10"
                           name="phone"
+                          autoComplete="off"
                           value={formData.phone}
                           onChange={handleInputChange}
-                          placeholder="10-digit mobile number (e.g. 9876543210)"
+                          placeholder="Enter phone number"
                           className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#134e35] focus:ring-1 focus:ring-[#134e35] text-xs sm:text-sm text-gray-900 outline-none transition-all placeholder-gray-400"
                         />
                       </div>
@@ -685,9 +704,10 @@ export default function Checkout() {
                         required
                         type="text"
                         name="houseName"
+                        autoComplete="off"
                         value={formData.houseName}
                         onChange={handleInputChange}
-                        placeholder="Flat, House no., Building, Company, Apartment"
+                        placeholder="Enter flat, house no., building, apartment"
                         className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#134e35] focus:ring-1 focus:ring-[#134e35] text-xs sm:text-sm text-gray-900 outline-none transition-all placeholder-gray-400"
                       />
                     </div>
@@ -700,44 +720,28 @@ export default function Checkout() {
                       <input
                         type="text"
                         name="area"
+                        autoComplete="off"
                         value={formData.area}
                         onChange={handleInputChange}
-                        placeholder="Area, Street, Sector, Landmark (e.g. Near Apollo Pharmacy)"
+                        placeholder="Enter area, street, sector, landmark"
                         className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#134e35] focus:ring-1 focus:ring-[#134e35] text-xs sm:text-sm text-gray-900 outline-none transition-all placeholder-gray-400"
                       />
                     </div>
 
-                    {/* Country & State Dropdowns */}
+                    {/* State & District Selectors (India Delivery Only) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <SearchableSelect
-                          label="Country"
-                          required
-                          value={formData.country || 'India'}
-                          onChange={(selectedCountry) => {
-                            setFormData(prev => ({
-                              ...prev,
-                              country: selectedCountry,
-                              state: '',
-                              district: ''
-                            }));
-                          }}
-                          options={COUNTRIES}
-                          placeholder="Select Country"
-                          searchPlaceholder="Search country..."
-                        />
-                      </div>
-
-                      <div>
-                        <SearchableSelect
-                          label="State / Province"
+                          label="State"
                           required
                           value={formData.state}
                           onChange={(selectedState) => {
                             setFormData(prev => ({
                               ...prev,
+                              country: 'India',
                               state: selectedState,
-                              district: ''
+                              district: '',
+                              city: ''
                             }));
                           }}
                           options={availableStates}
@@ -745,10 +749,7 @@ export default function Checkout() {
                           searchPlaceholder="Search state..."
                         />
                       </div>
-                    </div>
 
-                    {/* District, Town/City, PIN Code */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
                         <SearchableSelect
                           label="District"
@@ -758,24 +759,29 @@ export default function Checkout() {
                             setFormData(prev => ({ ...prev, district: selectedDistrict }));
                           }}
                           options={availableDistricts}
-                          placeholder={formData.state ? "Select or type District..." : "Enter District name..."}
+                          placeholder={formData.state ? "Select or enter district" : "Enter district"}
                           searchPlaceholder="Search district..."
                           allowCustom={true}
+                          customHelperText="✓ Will be saved as your district"
                         />
                       </div>
+                    </div>
 
+                    {/* Town/City Selector & PIN Code */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                          Town / City <span className="text-rose-500">*</span>
-                        </label>
-                        <input
+                        <SearchableSelect
+                          label="Town / City"
                           required
-                          type="text"
-                          name="city"
                           value={formData.city}
-                          onChange={handleInputChange}
-                          placeholder="City / Town (e.g. Kozhikode, Kochi)"
-                          className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#134e35] focus:ring-1 focus:ring-[#134e35] text-xs sm:text-sm text-gray-900 outline-none transition-all placeholder-gray-400"
+                          onChange={(selectedCity) => {
+                            setFormData(prev => ({ ...prev, city: selectedCity }));
+                          }}
+                          options={availableCities}
+                          placeholder={formData.state ? "Select or enter town / city" : "Enter town or city"}
+                          searchPlaceholder="Search town or city..."
+                          allowCustom={true}
+                          customHelperText="✓ Will be saved as your town / city"
                         />
                       </div>
 
@@ -788,9 +794,10 @@ export default function Checkout() {
                           type="text"
                           maxLength="6"
                           name="pincode"
+                          autoComplete="off"
                           value={formData.pincode}
                           onChange={handleInputChange}
-                          placeholder="6-digit PIN (e.g. 673001)"
+                          placeholder="Enter PIN code"
                           className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#134e35] focus:ring-1 focus:ring-[#134e35] text-xs sm:text-sm text-gray-900 outline-none transition-all placeholder-gray-400"
                         />
                       </div>
@@ -1062,8 +1069,6 @@ export default function Checkout() {
                     onClick={() => {
                       setModalAddressForm({
                         ...defaultModalAddress,
-                        name: user?.name || '',
-                        phone: user?.phone || '',
                         isDefault: savedAddresses.length === 0
                       });
                       setIsAddressFormOpen(true);
@@ -1195,7 +1200,7 @@ export default function Checkout() {
               </div>
             ) : (
               /* Address Add / Edit Form */
-              <form onSubmit={handleSaveModalAddress} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+              <form onSubmit={handleSaveModalAddress} autoComplete="off" className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
                 {/* Address Type pills */}
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1.5">
@@ -1228,9 +1233,10 @@ export default function Checkout() {
                     <input
                       required
                       type="text"
+                      autoComplete="off"
                       value={modalAddressForm.name}
                       onChange={e => setModalAddressForm(prev => ({ ...prev, name: e.target.value }))}
-                      placeholder="Recipient full name"
+                      placeholder="Enter full name"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-[#134e35] text-xs sm:text-sm text-gray-900 outline-none"
                     />
                   </div>
@@ -1242,9 +1248,10 @@ export default function Checkout() {
                       required
                       type="tel"
                       maxLength="10"
+                      autoComplete="off"
                       value={modalAddressForm.phone}
                       onChange={e => setModalAddressForm(prev => ({ ...prev, phone: e.target.value }))}
-                      placeholder="10-digit mobile number"
+                      placeholder="Enter phone number"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-[#134e35] text-xs sm:text-sm text-gray-900 outline-none"
                     />
                   </div>
@@ -1258,9 +1265,10 @@ export default function Checkout() {
                   <input
                     required
                     type="text"
+                    autoComplete="off"
                     value={modalAddressForm.houseName}
                     onChange={e => setModalAddressForm(prev => ({ ...prev, houseName: e.target.value }))}
-                    placeholder="Flat, House no., Building, Company, Apartment"
+                    placeholder="Enter flat, house no., building, apartment"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-[#134e35] text-xs sm:text-sm text-gray-900 outline-none"
                   />
                 </div>
@@ -1272,41 +1280,27 @@ export default function Checkout() {
                   </label>
                   <input
                     type="text"
+                    autoComplete="off"
                     value={modalAddressForm.area}
                     onChange={e => setModalAddressForm(prev => ({ ...prev, area: e.target.value }))}
-                    placeholder="Area, Street, Landmark (e.g. Near cyber park)"
+                    placeholder="Enter area, street, landmark"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-[#134e35] text-xs sm:text-sm text-gray-900 outline-none"
                   />
                 </div>
 
-                {/* Country & State */}
+                {/* State & District (India Delivery Only) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <SearchableSelect
-                      label="Country"
-                      required
-                      value={modalAddressForm.country || 'India'}
-                      onChange={val => setModalAddressForm(prev => ({ ...prev, country: val, state: '', district: '' }))}
-                      options={COUNTRIES}
-                      placeholder="Select Country"
-                      searchPlaceholder="Search country..."
-                    />
-                  </div>
                   <div>
                     <SearchableSelect
                       label="State"
                       required
                       value={modalAddressForm.state}
-                      onChange={val => setModalAddressForm(prev => ({ ...prev, state: val, district: '' }))}
+                      onChange={val => setModalAddressForm(prev => ({ ...prev, country: 'India', state: val, district: '', city: '' }))}
                       options={modalAvailableStates}
                       placeholder="Select State"
                       searchPlaceholder="Search state..."
                     />
                   </div>
-                </div>
-
-                {/* District, City, PIN Code */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <SearchableSelect
                       label="District"
@@ -1314,22 +1308,27 @@ export default function Checkout() {
                       value={modalAddressForm.district}
                       onChange={val => setModalAddressForm(prev => ({ ...prev, district: val }))}
                       options={modalAvailableDistricts}
-                      placeholder={modalAddressForm.state ? "Select or type District..." : "District name..."}
+                      placeholder={modalAddressForm.state ? "Select or enter district" : "Enter district"}
                       searchPlaceholder="Search district..."
                       allowCustom={true}
+                      customHelperText="✓ Will be saved as your district"
                     />
                   </div>
+                </div>
+
+                {/* City & PIN Code */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Town / City <span className="text-rose-500">*</span>
-                    </label>
-                    <input
+                    <SearchableSelect
+                      label="Town / City"
                       required
-                      type="text"
                       value={modalAddressForm.city}
-                      onChange={e => setModalAddressForm(prev => ({ ...prev, city: e.target.value }))}
-                      placeholder="City / Town"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-[#134e35] text-xs sm:text-sm text-gray-900 outline-none"
+                      onChange={val => setModalAddressForm(prev => ({ ...prev, city: val }))}
+                      options={modalAvailableCities}
+                      placeholder={modalAddressForm.state ? "Select or enter town / city" : "Enter town or city"}
+                      searchPlaceholder="Search town or city..."
+                      allowCustom={true}
+                      customHelperText="✓ Will be saved as your town / city"
                     />
                   </div>
                   <div>
@@ -1340,9 +1339,10 @@ export default function Checkout() {
                       required
                       type="text"
                       maxLength="6"
+                      autoComplete="off"
                       value={modalAddressForm.pincode}
                       onChange={e => setModalAddressForm(prev => ({ ...prev, pincode: e.target.value }))}
-                      placeholder="6-digit PIN"
+                      placeholder="Enter PIN code"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-[#134e35] text-xs sm:text-sm text-gray-900 outline-none"
                     />
                   </div>

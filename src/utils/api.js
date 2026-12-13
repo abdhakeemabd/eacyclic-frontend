@@ -154,4 +154,9 @@ export const adminAPI = {
   changePassword: (data) => api.post('/admin/change-password', data),
 };
 
+// India Delivery Locations API (States, Districts, Cities)
+export const locationsAPI = {
+  getIndiaLocations: (params = {}) => api.get('/locations', { params }),
+};
+
 export default api;

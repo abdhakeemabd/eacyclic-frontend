@@ -252,6 +252,7 @@ export const UserProvider = ({ children }) => {
     localStorage.removeItem('userToken');
     localStorage.removeItem('userProfile');
     localStorage.removeItem('cart');
+    localStorage.removeItem('eacyclic_last_shipping');
   };
 
   // Logout from all devices
@@ -269,6 +270,7 @@ export const UserProvider = ({ children }) => {
     localStorage.removeItem('userToken');
     localStorage.removeItem('userProfile');
     localStorage.removeItem('cart');
+    localStorage.removeItem('eacyclic_last_shipping');
   };
 
 
