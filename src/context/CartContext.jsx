@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { cartAPI } from '../utils/api';
 import { useUser } from './UserContext';
+import { pushToast } from '../utils/feedbackBus';
 
 const CartContext = createContext();
 
@@ -152,6 +153,19 @@ export const CartProvider = ({ children }) => {
         }
       }
 
+      if (!variantOptions.silent) {
+        const productName = product?.title || product?.name || 'Item';
+        const variantParts = [size, color].filter(Boolean);
+        const variantSuffix = variantParts.length > 0 ? ` (${variantParts.join(' · ')})` : '';
+        const qtyPrefix = quantity > 1 ? `${quantity}× ` : '';
+        pushToast({
+          title: 'Added to Cart',
+          description: `${qtyPrefix}${productName}${variantSuffix} added to your bag.`,
+          variant: 'success',
+          duration: 3500,
+        });
+      }
+
       return { success: true };
     } catch (err) {
       setError(err.message);
@@ -182,8 +196,18 @@ export const CartProvider = ({ children }) => {
       await addToCart(productObj, qty, {
         selectedSize: productObj.selectedSize,
         selectedColor: productObj.selectedColor,
+        silent: true,
       });
       normalizedItems.push({ ...productObj, quantity: qty });
+    }
+
+    if (normalizedItems.length > 0) {
+      pushToast({
+        title: 'Added to Cart',
+        description: `${normalizedItems.length} item${normalizedItems.length > 1 ? 's' : ''} from order #${order.id} added to your bag.`,
+        variant: 'success',
+        duration: 3500,
+      });
     }
 
     return { addedCount: normalizedItems.length, items: normalizedItems };
