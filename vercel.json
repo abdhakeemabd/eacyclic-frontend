@@ -1,8 +1,36 @@
 {
-    "rewrites": [
+  "rewrites": [
+    {
+      "source": "/sitemap-products.xml",
+      "destination": "https://eacyclic-backend.onrender.com/api/sitemap-products/"
+    },
+    {
+      "source": "/api/sitemap-products/",
+      "destination": "https://eacyclic-backend.onrender.com/api/sitemap-products/"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/admin/(.*)",
+      "headers": [
         {
-            "source": "/(.*)",
-            "destination": "/index.html"
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
-    ]
+      ]
+    },
+    {
+      "source": "/(sitemap.xml|robots.txt)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    }
+  ]
 }

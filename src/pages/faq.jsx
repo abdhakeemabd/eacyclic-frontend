@@ -37,8 +37,15 @@ export default function Faq() {
     <main className="bg-[#fbf9f6] min-h-screen">
       <SEO
         title="Frequently Asked Questions (FAQ) | Eacyclic"
-        description="Answers about Cash on Delivery, free shipping across Kerala & India, order tracking, 1-click reorders, and 7-day returns at Eacyclic."
-        keywords="Eacyclic FAQ, cash on delivery Kerala, shipping time, order tracking, returns"
+        description="Answers about Cash on Delivery, free shipping across Kerala & India, order tracking, 1-click reorders, and 7-day returns at Eacyclic (eacyclic.com)."
+        keywords="Eacyclic FAQ, eacyclic.com, cash on delivery Kerala, shipping time, order tracking, returns"
+        canonical="https://eacyclic.com/faq"
+        pageType="FAQPage"
+        faqItems={FAQS}
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'FAQ', path: '/faq' },
+        ]}
       />
 
       {/* Header */}

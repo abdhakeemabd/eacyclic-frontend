@@ -44,6 +44,13 @@ export default function Header() {
     if (searchOpen && searchInputRef.current) {
       searchInputRef.current.focus();
     }
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setSearchOpen(false);
+    };
+    if (searchOpen) {
+      document.addEventListener('keydown', handleEsc);
+    }
+    return () => document.removeEventListener('keydown', handleEsc);
   }, [searchOpen]);
 
   // Live instant search suggestions
@@ -94,7 +101,7 @@ export default function Header() {
       </div>
 
       {/* 2. Main Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100 transition-all">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-2xs transition-all">
         <div className="container mx-auto px-5 sm:px-8 lg:px-16 h-16 sm:h-20 flex items-center justify-between">
           {/* Mobile Menu Hamburger */}
           <div className="md:hidden flex items-center">
@@ -227,25 +234,41 @@ export default function Header() {
 
         {/* Expandable Search Overlay with Instant Live Results */}
         {searchOpen && (
-          <div className="border-t border-gray-100 bg-white py-3.5 px-6 sm:px-8 lg:px-16 animate-fadeIn">
+          <div className="border-t border-gray-100 bg-white/98 backdrop-blur-md py-3.5 px-6 sm:px-8 lg:px-16 shadow-sm animate-fadeIn">
             <div className="container mx-auto max-w-xl relative">
-              <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-                <Search className="w-4 h-4 text-gray-400 absolute left-4 pointer-events-none" />
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search furniture, kitchen organizers, gifts..."
-                  className="w-full bg-[#f5f6f5] border border-transparent focus:border-[#134e35] rounded-full pl-10 pr-24 py-2.5 text-xs sm:text-sm text-gray-900 outline-none transition-all"
-                />
+              <form onSubmit={handleSearchSubmit} className="relative flex items-center gap-2">
+                <div className="relative flex-1 flex items-center">
+                  <Search className="w-4 h-4 text-gray-400 absolute left-4 pointer-events-none" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search furniture, kitchen organizers, gifts..."
+                    className="w-full bg-[#f5f6f5] border border-transparent focus:border-[#134e35] focus:bg-white rounded-full pl-10 pr-24 py-2.5 text-xs sm:text-sm text-gray-900 outline-none transition-all"
+                  />
+                  <button
+                    type="submit"
+                    className="absolute right-1.5 px-4 py-1.5 bg-[#134e35] text-white rounded-full text-xs font-semibold hover:bg-[#0e3a27] transition-colors cursor-pointer"
+                  >
+                    Search
+                  </button>
+                </div>
                 <button
-                  type="submit"
-                  className="absolute right-1.5 px-4 py-1.5 bg-[#134e35] text-white rounded-full text-xs font-semibold hover:bg-[#0e3a27] transition-colors cursor-pointer"
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  className="p-2 rounded-full text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer shrink-0"
+                  aria-label="Close search"
                 >
-                  Search
+                  <X className="w-4 h-4" />
                 </button>
               </form>
+
+              {searchQuery.trim().length >= 2 && searchSuggestions.length === 0 && (
+                <div className="mt-2 bg-white border border-gray-200 rounded-2xl px-4 py-3 text-xs text-gray-500 text-center shadow-sm">
+                  No quick matches for "<span className="font-semibold text-gray-800">{searchQuery.trim()}</span>". Press Search to browse all products.
+                </div>
+              )}
 
               {searchSuggestions.length > 0 && (
                 <div className="mt-2 bg-white border border-gray-200 rounded-2xl shadow-lg divide-y divide-gray-100 overflow-hidden">

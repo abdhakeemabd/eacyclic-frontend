@@ -98,7 +98,7 @@ export default function HomeProduct() {
                 to={`/product?category=${encodeURIComponent(cat.name)}`}
                 className="flex flex-col items-center group text-center"
               >
-                <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-22 md:h-22 rounded-full bg-[#f0f2f0] flex items-center justify-center p-2.5 transition-all duration-300 group-hover:scale-105 group-hover:shadow-md border border-gray-100 overflow-hidden">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-22 md:h-22 rounded-full bg-[#f0f2f0] flex items-center justify-center p-2.5 transition-all duration-300 group-hover:scale-105 group-hover:shadow-md group-hover:ring-2 group-hover:ring-[#134e35]/20 border border-gray-100 overflow-hidden">
                   {cat.image ? (
                     <ImageLoader
                       src={cat.image}
@@ -227,7 +227,40 @@ export default function HomeProduct() {
         </section>
       )}
 
-      {/* 4. Instagram Community & Website Order Banner */}
+      {/* 4. Eacyclic Brand Story Strip */}
+      <section className="py-10 sm:py-12 bg-[#f6f9f7] border-t border-gray-100">
+        <div className="container mx-auto px-6 sm:px-8 lg:px-16">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="max-w-2xl space-y-2">
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#134e35]">
+                FROM OUR STORE IN KERALA
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 font-serif">
+                Thoughtfully chosen at Eacyclic, delivered to your door.
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                Based in Edavannappara, Malappuram, <strong>Eacyclic</strong> brings together practical home utilities, furniture, decor, indoor plants, traditional jewellery, and appliances — with Cash on Delivery and doorstep shipping across Kerala &amp; India.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                to="/about"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white border border-gray-200 hover:border-[#134e35]/40 text-xs font-semibold text-gray-800 hover:text-[#134e35] transition-colors"
+              >
+                <span>Our Story</span>
+              </Link>
+              <Link
+                to="/faq"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white border border-gray-200 hover:border-[#134e35]/40 text-xs font-semibold text-gray-800 hover:text-[#134e35] transition-colors"
+              >
+                <span>Delivery &amp; COD FAQ</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Instagram Community & Website Order Banner */}
       <section className="py-12 sm:py-16 bg-[#fbf9f6] border-t border-gray-100">
         <div className="container mx-auto px-6 sm:px-8 lg:px-16">
           <div className="bg-white rounded-3xl border border-gray-200/80 p-6 sm:p-10 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">

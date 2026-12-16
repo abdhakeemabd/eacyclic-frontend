@@ -12,6 +12,9 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
+
+const MotionDiv = motion.div;
 
 function AdminLogin() {
   const [username, setUsername] = useState('');
@@ -51,7 +54,7 @@ function AdminLogin() {
       } else {
         setError(result.message || 'Invalid administrative credentials');
       }
-    } catch (err) {
+    } catch {
       setError(
         'An error occurred during authentication. Please verify server connection.'
       );
@@ -62,7 +65,11 @@ function AdminLogin() {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 transition-colors duration-300">
-      <motion.div
+      <Helmet>
+        <title>Admin Sign In | Eacyclic</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
+      <MotionDiv
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
@@ -88,7 +95,7 @@ function AdminLogin() {
 
         {/* Error Message */}
         {error && (
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             role="alert"
@@ -96,7 +103,7 @@ function AdminLogin() {
           >
             <AlertCircle size={16} className="shrink-0 mt-0.5" />
             <span>{error}</span>
-          </motion.div>
+          </MotionDiv>
         )}
 
         {/* Form */}
@@ -184,7 +191,7 @@ function AdminLogin() {
             </button>
           </div>
         </form>
-      </motion.div>
+      </MotionDiv>
     </div>
   );
 }

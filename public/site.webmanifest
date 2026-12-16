@@ -1,7 +1,7 @@
 {
-  "name": "Eacyclic - Online Shopping Kerala & India",
+  "name": "Eacyclic - Official Online Shopping Store in Kerala & India",
   "short_name": "Eacyclic",
-  "description": "Buy products online in Kerala and across India with Eacyclic. Fast delivery and best deals.",
+  "description": "Eacyclic (eacyclic.com) is an Indian online shopping store for home decor, utilities, furniture, appliances, and everyday essentials with Cash on Delivery.",
   "icons": [
     {
       "src": "/favicon.png",
@@ -14,8 +14,8 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#ea580c",
-  "background_color": "#ffffff",
+  "theme_color": "#134e35",
+  "background_color": "#fbf9f6",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait"

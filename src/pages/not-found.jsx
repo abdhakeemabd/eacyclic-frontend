@@ -1,10 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Home, ShoppingBag, HelpCircle } from 'lucide-react';
+import SEO from '../component/SEO';
 
 const NotFound = () => {
   return (
     <section className="flex items-center justify-center min-h-[75vh] px-6 bg-[#fbf9f6]">
+      <SEO
+        title="Page Not Found"
+        description="The requested page could not be found on Eacyclic."
+        noIndex={true}
+      />
       <div className="max-w-lg w-full text-center space-y-6 py-12 bg-white rounded-3xl border border-gray-100 shadow-xs p-8 sm:p-12">
         <div className="text-7xl sm:text-8xl font-black text-[#134e35] font-serif leading-none">
           404

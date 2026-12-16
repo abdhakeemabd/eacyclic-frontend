@@ -7,9 +7,15 @@ function Contact() {
   return (
     <main>
       <SEO 
-        title="Contact Us" 
-        description="Get in touch with Eacyclic. We are here to help you with your online shopping experience in Kerala." 
-        keywords="contact eacyclic, eacyclic support, customer service"
+        title="Contact Eacyclic – Customer Support & Order Help" 
+        description="Get in touch with Eacyclic (eacyclic.com). Call +91 98460 07257 or email eacyclic@gmail.com for order tracking, Cash on Delivery, and product support across Kerala & India." 
+        keywords="contact eacyclic, eacyclic support, eacyclic customer service, eacyclic phone"
+        canonical="https://eacyclic.com/contact"
+        pageType="ContactPage"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Contact', path: '/contact' },
+        ]}
       />
       <ContactBanner />
       <ContactForm />

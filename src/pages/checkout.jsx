@@ -450,7 +450,7 @@ export default function Checkout() {
 
     try {
       const response = await ordersAPI.create(orderPayload);
-      const savedOrder = response?.data || orderPayload;
+      const savedOrder = (response?.data && typeof response.data === 'object') ? response.data : orderPayload;
 
       // Record in local order history for "Buy It Again" strip
       recordLocalOrder(savedOrder);
@@ -469,12 +469,19 @@ export default function Checkout() {
         }
       }
 
+      const orderId = savedOrder.id || generatedId;
+      const clientName = orderPayload.customer_name || 'Customer';
+      const clientContact = orderPayload.customer_email || cleanPhone;
       const emailNotice = orderPayload.customer_email
-        ? ` A confirmation email has been sent to ${orderPayload.customer_email}.`
-        : '';
+        ? ` Confirmation sent to ${orderPayload.customer_email}.`
+        : ` Registered for ${cleanPhone}.`;
 
-      showSuccess('Order Placed!', `Your order #${savedOrder.id || generatedId} has been placed successfully.${emailNotice}`).then(() => {
-        navigate(`/order-status/${savedOrder.id || generatedId}`, {
+      showSuccess(
+        `Order Placed, ${clientName}!`,
+        `Order #${orderId} confirmed (${clientContact}).${emailNotice}`,
+        5500
+      ).then(() => {
+        navigate(`/order-status/${orderId}`, {
           state: { order: savedOrder, isNewOrder: true },
           replace: true
         });
