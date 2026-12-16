@@ -2,33 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ShieldCheck, Truck, RotateCcw, Mail, ArrowRight } from 'lucide-react';
 import SEO from '../component/SEO';
-
-const FAQS = [
-  {
-    q: 'How do I place an order on Eacyclic?',
-    a: 'Browse any product, choose your size/finish if available, and click "Buy Now (COD)" or "Add to bag". Fill in your delivery address and click "Place Order (Cash on Delivery)". No advance payment is required.'
-  },
-  {
-    q: 'What payment methods are accepted?',
-    a: 'All orders support Cash on Delivery (pay with cash or UPI scan right at your doorstep when your parcel arrives). There is zero advance payment required.'
-  },
-  {
-    q: 'How long does delivery take across Kerala and India?',
-    a: 'Orders across Kerala typically arrive within 2–4 business days, and across the rest of India within 3–5 business days. You receive an instant tracking ID and order confirmation email upon checkout.'
-  },
-  {
-    q: 'Will I receive an order confirmation and tracking link?',
-    a: 'Yes! When you enter your email address at checkout, Eacyclic sends an order confirmation receipt with your Order ID, tracking number, and live status link, plus updates when your order ships or is delivered.'
-  },
-  {
-    q: 'How can I track or reorder a past purchase?',
-    a: 'Open "Your Orders" from your profile menu (or click the link in your confirmation email) to track live delivery steps or click "Buy Again / Order Again" to reorder the exact items in 1 click.'
-  },
-  {
-    q: 'What is your return & replacement policy?',
-    a: 'We offer a 7-day easy replacement or return guarantee on eligible items if a product arrives damaged, defective, or different from what you ordered. Reach out via our Contact page or email eacyclic@gmail.com.'
-  }
-];
+import { STORE_FAQS } from '../data/faqs';
 
 export default function Faq() {
   const [openIdx, setOpenIdx] = useState(0);
@@ -37,8 +11,15 @@ export default function Faq() {
     <main className="bg-[#fbf9f6] min-h-screen">
       <SEO
         title="Frequently Asked Questions (FAQ) | Eacyclic"
-        description="Answers about Cash on Delivery, free shipping across Kerala & India, order tracking, 1-click reorders, and 7-day returns at Eacyclic."
-        keywords="Eacyclic FAQ, cash on delivery Kerala, shipping time, order tracking, returns"
+        description="Answers about Cash on Delivery, free shipping across Kerala & India, order tracking, 1-click reorders, and 7-day returns at Eacyclic (eacyclic.com)."
+        keywords="Eacyclic FAQ, eacyclic.com, cash on delivery Kerala, shipping time, order tracking, returns"
+        canonical="https://eacyclic.com/faq"
+        pageType="FAQPage"
+        faqItems={STORE_FAQS}
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'FAQ', path: '/faq' },
+        ]}
       />
 
       {/* Header */}
@@ -59,7 +40,7 @@ export default function Faq() {
       {/* Accordion */}
       <section className="py-12 sm:py-16 bg-white">
         <div className="container mx-auto px-6 sm:px-8 lg:px-16 max-w-3xl space-y-3">
-          {FAQS.map((item, idx) => {
+          {STORE_FAQS.map((item, idx) => {
             const isOpen = openIdx === idx;
             return (
               <div

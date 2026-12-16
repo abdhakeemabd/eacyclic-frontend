@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Sparkles, Truck, RefreshCw, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Sparkles, Truck, RefreshCw, ShieldCheck, ArrowRight, ChevronDown } from 'lucide-react';
+import { STORE_FAQS } from '../data/faqs';
 import { FaInstagram } from 'react-icons/fa';
 import { useProducts } from '../context/ProductContext';
 import { useCart } from '../context/CartContext';
@@ -17,6 +18,7 @@ export default function HomeProduct() {
   const { requireLogin } = useUser();
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [openFaqIdx, setOpenFaqIdx] = useState(0);
 
   const recentBoughtItems = useMemo(() => {
     const seen = new Set();
@@ -98,7 +100,7 @@ export default function HomeProduct() {
                 to={`/product?category=${encodeURIComponent(cat.name)}`}
                 className="flex flex-col items-center group text-center"
               >
-                <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-22 md:h-22 rounded-full bg-[#f0f2f0] flex items-center justify-center p-2.5 transition-all duration-300 group-hover:scale-105 group-hover:shadow-md border border-gray-100 overflow-hidden">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-22 md:h-22 rounded-full bg-[#f0f2f0] flex items-center justify-center p-2.5 transition-all duration-300 group-hover:scale-105 group-hover:shadow-md group-hover:ring-2 group-hover:ring-[#134e35]/20 border border-gray-100 overflow-hidden">
                   {cat.image ? (
                     <ImageLoader
                       src={cat.image}
@@ -227,7 +229,103 @@ export default function HomeProduct() {
         </section>
       )}
 
-      {/* 4. Instagram Community & Website Order Banner */}
+      {/* 4. About Eacyclic Section */}
+      <section id="about" className="scroll-mt-24 py-12 sm:py-14 bg-[#f6f9f7] border-t border-gray-100 font-['Poppins',sans-serif]">
+        <div className="container mx-auto px-6 sm:px-8 lg:px-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-3">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#134e35]">
+                About Eacyclic
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-semibold text-[#14261c] tracking-tight leading-snug">
+                From our store in Kerala to homes across India.
+              </h2>
+              <p className="text-xs sm:text-sm text-[#4e5b52] leading-relaxed max-w-2xl">
+                Based in Edavannappara, Malappuram, <strong>Eacyclic</strong> curates practical home utilities, furniture, decor, indoor plants, traditional jewellery, and appliances — all backed by Cash on Delivery, free doorstep shipping, and 7-day easy returns.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5 grid grid-cols-3 gap-3 sm:gap-4">
+              <div className="rounded-2xl bg-white border border-[#e3ebe6] p-4 text-center">
+                <div className="text-base sm:text-lg font-bold text-[#134e35]">100%</div>
+                <div className="text-[11px] text-[#5c6e61] mt-0.5">Quality Checked</div>
+              </div>
+              <div className="rounded-2xl bg-white border border-[#e3ebe6] p-4 text-center">
+                <div className="text-base sm:text-lg font-bold text-[#134e35]">COD</div>
+                <div className="text-[11px] text-[#5c6e61] mt-0.5">Pay at Doorstep</div>
+              </div>
+              <div className="rounded-2xl bg-white border border-[#e3ebe6] p-4 text-center">
+                <div className="text-base sm:text-lg font-bold text-[#134e35]">7 Days</div>
+                <div className="text-[11px] text-[#5c6e61] mt-0.5">Easy Returns</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Home FAQ Section */}
+      <section id="faq" className="scroll-mt-24 py-12 sm:py-16 bg-white border-t border-gray-100 font-['Poppins',sans-serif]">
+        <div className="container mx-auto px-6 sm:px-8 lg:px-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-4 space-y-3">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#134e35]">
+                Help &amp; FAQ
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-semibold text-[#14261c] tracking-tight">
+                Common questions, answered.
+              </h2>
+              <p className="text-xs sm:text-sm text-[#5c6e61] leading-relaxed">
+                Everything about Cash on Delivery, shipping times across Kerala &amp; India, and hassle-free returns.
+              </p>
+              <div className="pt-2">
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#134e35] hover:bg-[#0e3a27] text-white text-xs font-semibold transition-colors"
+                >
+                  <span>Contact Support</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-8 space-y-2.5">
+              {STORE_FAQS.map((item, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div
+                    key={idx}
+                    className={`rounded-2xl border transition-all ${
+                      isOpen
+                        ? 'border-[#134e35]/35 bg-[#f6f9f7]'
+                        : 'border-gray-200/80 bg-[#fbf9f6]/60 hover:border-gray-300'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
+                    >
+                      <span className="text-xs sm:text-sm font-semibold text-[#14261c]">{item.q}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#134e35] shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-5 pb-4 text-xs sm:text-sm text-[#4e5b52] leading-relaxed">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Instagram Community & Website Order Banner */}
       <section className="py-12 sm:py-16 bg-[#fbf9f6] border-t border-gray-100">
         <div className="container mx-auto px-6 sm:px-8 lg:px-16">
           <div className="bg-white rounded-3xl border border-gray-200/80 p-6 sm:p-10 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">

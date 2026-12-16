@@ -33,12 +33,18 @@ function Prodcut() {
     ? products.filter(p => p.category === categoryParam)
     : products;
 
+  const canonicalUrl = categoryParam
+    ? `https://eacyclic.com/product?category=${encodeURIComponent(categoryParam)}`
+    : 'https://eacyclic.com/product';
+
   return (
     <main>
       <SEO
         title={pageTitle}
         description={pageDescription}
         keywords={pageKeywords}
+        canonical={canonicalUrl}
+        pageType="CollectionPage"
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Products', path: '/product' },

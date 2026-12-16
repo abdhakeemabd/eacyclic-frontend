@@ -27,41 +27,63 @@ const VARIANT_META = {
     icon: CheckCircle2,
     iconWrap: "bg-emerald-50 text-emerald-600 border-emerald-200/70",
     accent: "border-l-4 border-l-emerald-600",
+    bar: "bg-emerald-600",
   },
   error: {
     icon: AlertCircle,
     iconWrap: "bg-rose-50 text-rose-600 border-rose-200/70",
     accent: "border-l-4 border-l-rose-600",
+    bar: "bg-rose-600",
   },
   warning: {
     icon: AlertTriangle,
     iconWrap: "bg-amber-50 text-amber-600 border-amber-200/70",
     accent: "border-l-4 border-l-amber-500",
+    bar: "bg-amber-500",
   },
   info: {
     icon: Info,
     iconWrap: "bg-slate-100 text-[#134e35] border-slate-200",
     accent: "border-l-4 border-l-[#134e35]",
+    bar: "bg-[#134e35]",
   },
 }
 
 function ToastItem({ toast, onDismiss }) {
   const meta = VARIANT_META[toast.variant] || VARIANT_META.info
   const Icon = meta.icon
-  const timerRef = useRef(null)
-
-  const startTimer = useCallback(() => {
-    if (!toast.duration || toast.duration <= 0) return
-    clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => {
-      onDismiss(toast.id)
-    }, toast.duration)
-  }, [onDismiss, toast.duration, toast.id])
+  const totalDuration = toast.duration && toast.duration > 0 ? toast.duration : 0
+  const [remainingMs, setRemainingMs] = useState(totalDuration)
+  const [isPaused, setIsPaused] = useState(false)
+  const lastTickRef = useRef(null)
 
   useEffect(() => {
-    startTimer()
-    return () => clearTimeout(timerRef.current)
-  }, [startTimer])
+    setRemainingMs(totalDuration)
+  }, [totalDuration, toast.id])
+
+  useEffect(() => {
+    if (totalDuration <= 0 || isPaused) return undefined
+
+    lastTickRef.current = Date.now()
+    const interval = setInterval(() => {
+      const now = Date.now()
+      const elapsed = now - (lastTickRef.current || now)
+      lastTickRef.current = now
+
+      setRemainingMs((prev) => Math.max(0, prev - elapsed))
+    }, 50)
+
+    return () => clearInterval(interval)
+  }, [isPaused, totalDuration])
+
+  useEffect(() => {
+    if (totalDuration > 0 && remainingMs <= 0) {
+      onDismiss(toast.id)
+    }
+  }, [onDismiss, remainingMs, toast.id, totalDuration])
+
+  const secondsLeft = totalDuration > 0 ? Math.max(1, Math.ceil(remainingMs / 1000)) : 0
+  const progressPct = totalDuration > 0 ? Math.max(0, Math.min(100, (remainingMs / totalDuration) * 100)) : 0
 
   return (
     <MotionDiv
@@ -70,12 +92,12 @@ function ToastItem({ toast, onDismiss }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -10, scale: 0.96 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
-      onMouseEnter={() => clearTimeout(timerRef.current)}
-      onMouseLeave={startTimer}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
       role="status"
       aria-live="polite"
       className={cn(
-        "pointer-events-auto w-full max-w-sm rounded-2xl border border-gray-200/90 bg-white/95 backdrop-blur-md p-3.5 shadow-lg shadow-black/8 flex items-start gap-3",
+        "pointer-events-auto relative overflow-hidden w-full max-w-sm rounded-2xl border border-gray-200/90 bg-white/95 backdrop-blur-md p-3.5 shadow-lg shadow-black/8 flex items-start gap-3",
         meta.accent
       )}
     >
@@ -96,14 +118,33 @@ function ToastItem({ toast, onDismiss }) {
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={() => onDismiss(toast.id)}
-        aria-label="Dismiss notification"
-        className="p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors shrink-0 cursor-pointer"
-      >
-        <X className="w-3.5 h-3.5" />
-      </button>
+      <div className="flex items-center gap-1 shrink-0">
+        {totalDuration > 0 && (
+          <span
+            className="text-[11px] font-semibold tabular-nums text-gray-400 px-1"
+            title={isPaused ? "Timer paused" : `Closes in ${secondsLeft}s`}
+          >
+            {secondsLeft}s
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={() => onDismiss(toast.id)}
+          aria-label="Dismiss notification"
+          className="p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
+      {totalDuration > 0 && (
+        <div className="absolute inset-x-0 bottom-0 h-1 bg-gray-100/90">
+          <div
+            className={cn("h-full transition-[width] duration-75 ease-linear", meta.bar)}
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+      )}
     </MotionDiv>
   )
 }

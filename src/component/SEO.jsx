@@ -3,19 +3,29 @@ import { Helmet } from 'react-helmet-async';
 
 const SITE_NAME = 'Eacyclic';
 const SITE_URL = 'https://eacyclic.com';
-const DEFAULT_IMAGE = `${SITE_URL}/apple-touch-icon.png`;
+const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;
+
+const normalizeCanonical = (canonical, ogUrl) => {
+  if (canonical) return canonical;
+  if (ogUrl) return ogUrl;
+  if (typeof window !== 'undefined') {
+    const pathname = window.location.pathname === '/' ? '/' : window.location.pathname.replace(/\/+$/, '');
+    return `${SITE_URL}${pathname}`;
+  }
+  return `${SITE_URL}/`;
+};
 
 /**
- * Professional SEO component — supports:
+ * SEO component — supports:
  * - Dynamic title / description / keywords
- * - Open Graph (Facebook / WhatsApp shares)
- * - Twitter Card
- * - Canonical URL (prevents duplicate content penalty)
+ * - Open Graph & Twitter Card
+ * - Clean Canonical URL & hreflang (prevents duplicate content / query param leaks)
  * - JSON-LD Structured Data:
- *    • WebSite (SearchAction) — for home
- *    • Product — for individual product pages (enables Google Shopping snippets)
- *    • BreadcrumbList — for product pages
- *    • ItemList — for listing / category pages
+ *    • Product (Google Shopping / rich product snippets)
+ *    • BreadcrumbList
+ *    • ItemList (category / listing pages)
+ *    • FAQPage (FAQ rich results)
+ *    • WebPage / CollectionPage / AboutPage / ContactPage
  */
 const SEO = ({
   title,
@@ -25,23 +35,22 @@ const SEO = ({
   ogUrl,
   ogType = 'website',
   canonical,
-  // Product-specific props for rich snippets
+  pageType,
   product,
-  // Breadcrumb props
   breadcrumbs,
-  // Item list props (for category / listing pages)
   itemList,
+  faqItems,
   noIndex = false,
 }) => {
-  const pageUrl = canonical || ogUrl || (typeof window !== 'undefined' ? window.location.href : SITE_URL);
+  const pageUrl = normalizeCanonical(canonical, ogUrl);
   const pageImage = ogImage || DEFAULT_IMAGE;
+  const isDefaultImage = pageImage === DEFAULT_IMAGE;
   const fullTitle = title?.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
 
-  // Build Product JSON-LD (enables Google Shopping rich snippets)
   const buildProductSchema = (p) => {
     if (!p) return null;
     const name = p.name || p.title;
-    const price = p.price || p.offerPrice || 0;
+    const price = p.offerPrice || p.price || 0;
     const image = p.image_url || p.image || (p.gallery && p.gallery[0]) || DEFAULT_IMAGE;
     const desc = p.description || p.content || `Buy ${name} online at Eacyclic`;
 
@@ -64,13 +73,14 @@ const SEO = ({
         availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         seller: {
           '@type': 'Organization',
+          '@id': `${SITE_URL}/#organization`,
           name: SITE_NAME,
         },
         shippingDetails: {
           '@type': 'OfferShippingDetails',
           shippingRate: {
             '@type': 'MonetaryAmount',
-            value: p.freeShipping ? '0' : '49',
+            value: p.freeShipping === false ? '49' : '0',
             currency: 'INR',
           },
           deliveryTime: {
@@ -80,13 +90,9 @@ const SEO = ({
           },
         },
       },
-      ...(p.oldPrice && {
-        aggregateRating: undefined,
-      }),
     };
   };
 
-  // Build BreadcrumbList JSON-LD
   const buildBreadcrumbSchema = (crumbs) => {
     if (!crumbs || crumbs.length === 0) return null;
     return {
@@ -101,13 +107,12 @@ const SEO = ({
     };
   };
 
-  // Build ItemList JSON-LD (for category / search listing pages)
   const buildItemListSchema = (items) => {
     if (!items || items.length === 0) return null;
     return {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
-      name: title,
+      name: fullTitle,
       numberOfItems: items.length,
       itemListElement: items.slice(0, 20).map((item, i) => ({
         '@type': 'ListItem',
@@ -118,58 +123,90 @@ const SEO = ({
     };
   };
 
-  // Build WebSite SearchAction JSON-LD (Google Sitelinks Search Box)
-  const websiteSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: SITE_NAME,
-    alternateName: [
-      "Eacyclic",
-      "eacyclic.com"
-    ],
-    url: SITE_URL,
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: `${SITE_URL}/product?search={search_term_string}`,
-      'query-input': 'required name=search_term_string',
-    },
+  const buildFaqSchema = (faqs) => {
+    if (!faqs || faqs.length === 0) return null;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    };
+  };
+
+  const buildWebPageSchema = () => {
+    if (!pageType || noIndex) return null;
+    return {
+      '@context': 'https://schema.org',
+      '@type': pageType,
+      name: fullTitle,
+      description,
+      url: pageUrl,
+      inLanguage: 'en-IN',
+      isPartOf: {
+        '@id': `${SITE_URL}/#website`,
+      },
+      about: {
+        '@id': `${SITE_URL}/#organization`,
+      },
+    };
   };
 
   const productSchema = buildProductSchema(product);
   const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbs);
   const itemListSchema = buildItemListSchema(itemList);
+  const faqSchema = buildFaqSchema(faqItems);
+  const webPageSchema = buildWebPageSchema();
 
   return (
     <Helmet>
       {/* ── Core ────────────────────────────────── */}
       <title>{fullTitle}</title>
-      <meta name="description" content={description} />
+      {description && <meta name="description" content={description} />}
       {keywords && <meta name="keywords" content={keywords} />}
-      <meta name="robots" content={noIndex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
-      <link rel="canonical" href={pageUrl} />
+      <meta
+        name="robots"
+        content={
+          noIndex
+            ? 'noindex, nofollow'
+            : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+        }
+      />
+      {!noIndex && <link rel="canonical" href={pageUrl} />}
+      {!noIndex && <link rel="alternate" hrefLang="en-in" href={pageUrl} />}
+      {!noIndex && <link rel="alternate" hrefLang="x-default" href={pageUrl} />}
 
       {/* ── Open Graph (Facebook / WhatsApp) ────── */}
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:type" content={product ? 'product' : ogType} />
       <meta property="og:url" content={pageUrl} />
       <meta property="og:title" content={fullTitle} />
-      <meta property="og:description" content={description} />
+      {description && <meta property="og:description" content={description} />}
       <meta property="og:image" content={pageImage} />
-      <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="630" />
+      {isDefaultImage && <meta property="og:image:width" content="1200" />}
+      {isDefaultImage && <meta property="og:image:height" content="630" />}
       <meta property="og:locale" content="en_IN" />
-      {product && <meta property="product:price:amount" content={product.price || product.offerPrice} />}
+      {product && (
+        <meta property="product:price:amount" content={product.offerPrice || product.price} />
+      )}
       {product && <meta property="product:price:currency" content="INR" />}
 
       {/* ── Twitter Card ─────────────────────────── */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:url" content={pageUrl} />
       <meta name="twitter:title" content={fullTitle} />
-      <meta name="twitter:description" content={description} />
+      {description && <meta name="twitter:description" content={description} />}
       <meta name="twitter:image" content={pageImage} />
 
       {/* ── Structured Data (JSON-LD) ────────────── */}
-      <script type="application/ld+json">{JSON.stringify(websiteSchema)}</script>
+      {webPageSchema && (
+        <script type="application/ld+json">{JSON.stringify(webPageSchema)}</script>
+      )}
       {productSchema && (
         <script type="application/ld+json">{JSON.stringify(productSchema)}</script>
       )}
@@ -178,6 +215,9 @@ const SEO = ({
       )}
       {itemListSchema && (
         <script type="application/ld+json">{JSON.stringify(itemListSchema)}</script>
+      )}
+      {faqSchema && (
+        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       )}
     </Helmet>
   );

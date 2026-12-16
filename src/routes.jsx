@@ -16,23 +16,24 @@ import { ProductProvider } from './context/ProductContext';
 import GoogleAnalytics from './component/GoogleAnalytics';
 import OTPLoginModal from './component/OTPLoginModal';
 
-// Lazy loaded public pages
-const Home = lazy(() => import('./pages'));
-const About = lazy(() => import('./pages/about'));
-const Prodcut = lazy(() => import('./pages/prodcut'));
-const Contact = lazy(() => import('./pages/contact'));
-const Faq = lazy(() => import('./pages/faq'));
+// Eagerly loaded primary storefront & login pages (no second loading screen after splash)
+import Home from './pages';
+import About from './pages/about';
+import Prodcut from './pages/prodcut';
+import Contact from './pages/contact';
+import Faq from './pages/faq';
+import NotFound from './pages/not-found';
+import AdminLogin from './pages/admin/AdminLogin';
+
+// Lazy loaded secondary / heavy pages
 const ProdcutView = lazy(() => import('./pages/prodcut-view'));
 const Profile = lazy(() => import('./component/profile'));
 const Cart = lazy(() => import('./pages/cart'));
 const Wishlist = lazy(() => import('./pages/wishlist'));
-const NotFound = lazy(() => import('./pages/not-found'));
 const Checkout = lazy(() => import('./pages/checkout'));
 const OrderStatus = lazy(() => import('./pages/order-status'));
 
-
-// Lazy loaded admin pages
-const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
+// Lazy loaded admin dashboard pages (keeps heavy chart bundles split)
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminProducts = lazy(() => import('./pages/admin/AdminProducts'));
 const AdminProductEditor = lazy(() => import('./pages/admin/AdminProductEditor'));
@@ -54,7 +55,7 @@ function PublicLayout({ children }) {
   return (
     <>
       <Header />
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-10 h-10 border-4 border-[#134e35] border-t-transparent rounded-full animate-spin"></div></div>}>
+      <Suspense fallback={<div className="min-h-[70vh] bg-[#fbf9f6]" />}>
         {children}
       </Suspense>
       <Footer />
@@ -75,7 +76,7 @@ function AdminLayoutWrapper() {
   return (
     <ProtectedRoute>
       <AdminLayout>
-        <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div></div>}>
+        <Suspense fallback={<div className="min-h-[60vh]" />}>
           <Outlet />
         </Suspense>
       </AdminLayout>
@@ -93,7 +94,7 @@ function HomeRoutes() {
               <GoogleAnalytics />
               <ScrollToTop />
               <FeedbackHost />
-              <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div></div>}>
+              <Suspense fallback={null}>
                 <Routes>
                   <Route path='/admin' element={<AdminRedirect />} />
                   <Route path='/admin/login' element={<AdminLogin />} />

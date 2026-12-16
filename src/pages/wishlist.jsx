@@ -4,7 +4,6 @@ import { useUser } from '../context/UserContext';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, ShoppingBag, ArrowLeft, ArrowRight } from 'lucide-react';
 import ImageLoader from '../component/image-loader';
-import { showSuccess } from '../utils/swalUtils';
 
 function Wishlist() {
   const { likes, toggleLike, addToCart, openCartDrawer } = useCart();
@@ -14,7 +13,6 @@ function Wishlist() {
   const handleAddToCart = async (product) => {
     await addToCart(product, 1);
     openCartDrawer();
-    showSuccess('Added to Bag', `${product.title || product.name} has been added to your bag.`);
   };
 
   if (likes.length === 0) {

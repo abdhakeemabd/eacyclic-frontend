@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Plus, Check, Truck, ArrowRight } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useUser } from '../context/UserContext';
@@ -56,8 +56,10 @@ export default function ProductCard({ product, index = 0, priority = false, onQu
   const { sizes, colors } = getProductVariants(product);
   const hasVariants = (sizes && sizes.length > 0) || (colors && colors.length > 0);
 
+  const productUrl = `/product-view/${product.id}`;
+
   const handleNavigateDetails = () => {
-    navigate(`/product-view/${product.id}`, { state: { product } });
+    navigate(productUrl, { state: { product } });
   };
 
   const handleAddAction = async (e) => {
@@ -113,14 +115,20 @@ export default function ProductCard({ product, index = 0, priority = false, onQu
           <Heart className={`w-4 h-4 ${liked ? 'text-red-500 fill-red-500' : 'text-gray-600'}`} />
         </button>
 
-        <div className="w-full h-full flex items-center justify-center transition-transform duration-500 group-hover:scale-105">
+        <Link
+          to={productUrl}
+          state={{ product }}
+          onClick={(e) => e.stopPropagation()}
+          className="w-full h-full flex items-center justify-center transition-transform duration-500 group-hover:scale-105"
+          aria-label={`View ${title}`}
+        >
           <ImageLoader
             src={imageSrc}
             alt={title}
             priority={priority}
             className="w-full h-full object-contain mix-blend-multiply"
           />
-        </div>
+        </Link>
       </div>
 
       {/* Content Area */}
@@ -130,11 +138,16 @@ export default function ProductCard({ product, index = 0, priority = false, onQu
             {category}
           </div>
 
-          <h3
-            className="font-bold text-gray-900 text-xs sm:text-sm line-clamp-2 group-hover:text-[#134e35] transition-colors mb-1.5 leading-snug"
-            title={title}
-          >
-            {title}
+          <h3 className="font-bold text-gray-900 text-xs sm:text-sm line-clamp-2 group-hover:text-[#134e35] transition-colors mb-1.5 leading-snug">
+            <Link
+              to={productUrl}
+              state={{ product }}
+              onClick={(e) => e.stopPropagation()}
+              title={title}
+              className="hover:text-[#134e35] transition-colors"
+            >
+              {title}
+            </Link>
           </h3>
 
           {showDescription && description && (

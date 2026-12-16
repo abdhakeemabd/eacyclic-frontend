@@ -25,12 +25,21 @@ function ContactForm() {
     e.preventDefault();
     setLoading(true);
     try {
-      await contactAPI.create(formData);
-      showSuccess('Success!', 'Your inquiry has been submitted successfully.');
+      const response = await contactAPI.create(formData);
+      const clientName = formData.name?.trim();
+      const contactRef = response?.data?.id ? ` (Ref #${response.data.id})` : '';
+      const replyTarget = formData.email?.trim() || formData.phone?.trim();
+      const replyNote = replyTarget ? ` Registered for ${replyTarget}.` : '';
+
+      showSuccess(
+        clientName ? `Message Sent, ${clientName}!` : 'Message Sent!',
+        `Your inquiry${contactRef} has been submitted.${replyNote}`,
+        5500
+      );
       setFormData({ name: '', subject: '', email: '', phone: '', message: '' });
     } catch (error) {
       console.error('Submission error:', error);
-      showError('Oops...', 'Something went wrong. Please try again.');
+      showError('Message Failed', error?.response?.data?.error || 'Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }

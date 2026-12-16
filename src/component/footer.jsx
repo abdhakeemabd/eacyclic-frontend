@@ -32,8 +32,9 @@ export default function Footer() {
                 <img src={Logo} alt="Eacyclic" className="h-7 sm:h-9 object-contain max-w-[140px]" />
               </Link>
               <div className="text-xs sm:text-sm text-gray-500 max-w-sm leading-relaxed">
-                <p className="font-medium text-gray-700">Thoughtfully chosen. Easily delivered.</p>
-                <p className="mt-1">Good things for your everyday, from closer to home. Cash on Delivery & 7-Day Easy Returns across India.</p>
+                <p className="font-medium text-gray-700">Eacyclic — Thoughtfully chosen. Easily delivered.</p>
+                <p className="mt-1">Good things for your everyday, from closer to home. Cash on Delivery &amp; 7-Day Easy Returns across Kerala &amp; India.</p>
+                <p className="mt-1.5 text-[11px] text-gray-400">Edavannappara, Malappuram, Kerala, India • eacyclic.com</p>
               </div>
               <div className="flex items-center gap-3 pt-1">
                 <a
@@ -70,13 +71,13 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/about" className="hover:text-[#134e35] transition-colors">
-                    About us
+                  <Link to="/#about" className="hover:text-[#134e35] transition-colors">
+                    About Eacyclic
                   </Link>
                 </li>
                 <li>
-                  <Link to="/faq" className="hover:text-[#134e35] transition-colors">
-                    Help & FAQ
+                  <Link to="/#faq" className="hover:text-[#134e35] transition-colors">
+                    Help &amp; FAQ
                   </Link>
                 </li>
                 <li>
@@ -113,8 +114,9 @@ export default function Footer() {
           </div>
 
           {/* Copyright Line */}
-          <div className="mt-12 pt-6 border-t border-gray-100 flex items-center justify-between text-xs text-gray-400">
-            <p>© 2026 Eacyclic. All rights reserved.</p>
+          <div className="mt-12 pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
+            <p>© 2026 Eacyclic (eacyclic.com). All rights reserved.</p>
+            <p>Cash on Delivery • Free Shipping Across Kerala &amp; India</p>
           </div>
         </div>
       </section>
