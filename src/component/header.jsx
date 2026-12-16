@@ -124,8 +124,6 @@ export default function Header() {
             {[
               { label: 'Home', to: '/' },
               { label: 'Products', to: '/product' },
-              { label: 'About', to: '/about' },
-              { label: 'FAQ', to: '/faq' },
               { label: 'Contact', to: '/contact' },
             ].map((item) => (
               <Link
@@ -310,8 +308,6 @@ export default function Header() {
             {[
               { label: 'Home', to: '/' },
               { label: 'Products', to: '/product' },
-              { label: 'About Us', to: '/about' },
-              { label: 'FAQ', to: '/faq' },
               { label: 'Contact', to: '/contact' },
               { label: 'Shopping Bag', to: '/cart' },
             ].map((item) => (

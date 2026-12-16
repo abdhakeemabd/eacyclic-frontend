@@ -2,6 +2,7 @@ import React from 'react';
 import HomeBanner from '../component/home-banner';
 import HomeProduct from '../component/home-product';
 import SEO from '../component/SEO';
+import { STORE_FAQS } from '../data/faqs';
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
         keywords="Eacyclic, eacyclic.com, Eacyclic online shopping, Eacyclic store, home decor, utilities, appliances, Kerala, India"
         canonical="https://eacyclic.com/"
         pageType="WebPage"
+        faqItems={STORE_FAQS}
       />
 
       {/* Hero Banner + Trust Features Strip (Screenshot 1) */}

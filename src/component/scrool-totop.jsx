@@ -2,16 +2,20 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 function ScrollToTop() {
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
 
   useEffect(() => {
-    // Scroll to top on route change
     const timeout = setTimeout(() => {
+      if (hash) {
+        const target = document.getElementById(hash.replace('#', ''));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 1);
+    }, 50);
 
-    // Track page view in Google Analytics (GA4)
-    // This fires on every React route change — critical for SPAs
     if (typeof window.gtag === 'function') {
       window.gtag('event', 'page_view', {
         page_path: pathname + search,
@@ -20,10 +24,9 @@ function ScrollToTop() {
     }
 
     return () => clearTimeout(timeout);
-  }, [pathname, search]);
+  }, [pathname, search, hash]);
 
   return null;
 }
 
 export default ScrollToTop;
-

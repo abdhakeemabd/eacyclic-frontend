@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Sparkles, Truck, RefreshCw, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Sparkles, Truck, RefreshCw, ShieldCheck, ArrowRight, ChevronDown } from 'lucide-react';
+import { STORE_FAQS } from '../data/faqs';
 import { FaInstagram } from 'react-icons/fa';
 import { useProducts } from '../context/ProductContext';
 import { useCart } from '../context/CartContext';
@@ -17,6 +18,7 @@ export default function HomeProduct() {
   const { requireLogin } = useUser();
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [openFaqIdx, setOpenFaqIdx] = useState(0);
 
   const recentBoughtItems = useMemo(() => {
     const seen = new Set();
@@ -227,34 +229,97 @@ export default function HomeProduct() {
         </section>
       )}
 
-      {/* 4. Eacyclic Brand Story Strip */}
-      <section className="py-10 sm:py-12 bg-[#f6f9f7] border-t border-gray-100">
+      {/* 4. About Eacyclic Section */}
+      <section id="about" className="scroll-mt-24 py-12 sm:py-14 bg-[#f6f9f7] border-t border-gray-100 font-['Poppins',sans-serif]">
         <div className="container mx-auto px-6 sm:px-8 lg:px-16">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="max-w-2xl space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#134e35]">
-                FROM OUR STORE IN KERALA
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-3">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#134e35]">
+                About Eacyclic
               </span>
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 font-serif">
-                Thoughtfully chosen at Eacyclic, delivered to your door.
+              <h2 className="text-2xl sm:text-3xl font-semibold text-[#14261c] tracking-tight leading-snug">
+                From our store in Kerala to homes across India.
               </h2>
-              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                Based in Edavannappara, Malappuram, <strong>Eacyclic</strong> brings together practical home utilities, furniture, decor, indoor plants, traditional jewellery, and appliances — with Cash on Delivery and doorstep shipping across Kerala &amp; India.
+              <p className="text-xs sm:text-sm text-[#4e5b52] leading-relaxed max-w-2xl">
+                Based in Edavannappara, Malappuram, <strong>Eacyclic</strong> curates practical home utilities, furniture, decor, indoor plants, traditional jewellery, and appliances — all backed by Cash on Delivery, free doorstep shipping, and 7-day easy returns.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Link
-                to="/about"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white border border-gray-200 hover:border-[#134e35]/40 text-xs font-semibold text-gray-800 hover:text-[#134e35] transition-colors"
-              >
-                <span>Our Story</span>
-              </Link>
-              <Link
-                to="/faq"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white border border-gray-200 hover:border-[#134e35]/40 text-xs font-semibold text-gray-800 hover:text-[#134e35] transition-colors"
-              >
-                <span>Delivery &amp; COD FAQ</span>
-              </Link>
+
+            <div className="lg:col-span-5 grid grid-cols-3 gap-3 sm:gap-4">
+              <div className="rounded-2xl bg-white border border-[#e3ebe6] p-4 text-center">
+                <div className="text-base sm:text-lg font-bold text-[#134e35]">100%</div>
+                <div className="text-[11px] text-[#5c6e61] mt-0.5">Quality Checked</div>
+              </div>
+              <div className="rounded-2xl bg-white border border-[#e3ebe6] p-4 text-center">
+                <div className="text-base sm:text-lg font-bold text-[#134e35]">COD</div>
+                <div className="text-[11px] text-[#5c6e61] mt-0.5">Pay at Doorstep</div>
+              </div>
+              <div className="rounded-2xl bg-white border border-[#e3ebe6] p-4 text-center">
+                <div className="text-base sm:text-lg font-bold text-[#134e35]">7 Days</div>
+                <div className="text-[11px] text-[#5c6e61] mt-0.5">Easy Returns</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Home FAQ Section */}
+      <section id="faq" className="scroll-mt-24 py-12 sm:py-16 bg-white border-t border-gray-100 font-['Poppins',sans-serif]">
+        <div className="container mx-auto px-6 sm:px-8 lg:px-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-4 space-y-3">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#134e35]">
+                Help &amp; FAQ
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-semibold text-[#14261c] tracking-tight">
+                Common questions, answered.
+              </h2>
+              <p className="text-xs sm:text-sm text-[#5c6e61] leading-relaxed">
+                Everything about Cash on Delivery, shipping times across Kerala &amp; India, and hassle-free returns.
+              </p>
+              <div className="pt-2">
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#134e35] hover:bg-[#0e3a27] text-white text-xs font-semibold transition-colors"
+                >
+                  <span>Contact Support</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-8 space-y-2.5">
+              {STORE_FAQS.map((item, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div
+                    key={idx}
+                    className={`rounded-2xl border transition-all ${
+                      isOpen
+                        ? 'border-[#134e35]/35 bg-[#f6f9f7]'
+                        : 'border-gray-200/80 bg-[#fbf9f6]/60 hover:border-gray-300'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
+                    >
+                      <span className="text-xs sm:text-sm font-semibold text-[#14261c]">{item.q}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#134e35] shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-5 pb-4 text-xs sm:text-sm text-[#4e5b52] leading-relaxed">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

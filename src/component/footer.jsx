@@ -71,13 +71,13 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/about" className="hover:text-[#134e35] transition-colors">
-                    About us
+                  <Link to="/#about" className="hover:text-[#134e35] transition-colors">
+                    About Eacyclic
                   </Link>
                 </li>
                 <li>
-                  <Link to="/faq" className="hover:text-[#134e35] transition-colors">
-                    Help & FAQ
+                  <Link to="/#faq" className="hover:text-[#134e35] transition-colors">
+                    Help &amp; FAQ
                   </Link>
                 </li>
                 <li>
