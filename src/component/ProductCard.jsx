@@ -132,7 +132,7 @@ export default function ProductCard({ product, index = 0, priority = false, onQu
       </div>
 
       {/* Content Area */}
-      <div className="p-3.5 sm:p-4 md:p-5 flex flex-col flex-1 justify-between">
+      <div className="p-2.5 sm:p-4 md:p-5 flex flex-col flex-1 justify-between">
         <div>
           <div className="text-[10px] font-bold text-gray-400 tracking-wider uppercase mb-1 truncate">
             {category}
@@ -188,7 +188,7 @@ export default function ProductCard({ product, index = 0, priority = false, onQu
             <button
               type="button"
               onClick={handleAddAction}
-              className={`shrink-0 w-9 h-9 rounded-xl border flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer z-10 ${
+              className={`shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl border flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer z-10 ${
                 justAdded
                   ? 'bg-[#134e35] border-[#134e35] text-white'
                   : 'border-gray-200 hover:border-[#134e35] hover:bg-[#edf6f1] hover:text-[#134e35] text-gray-700'
@@ -196,16 +196,16 @@ export default function ProductCard({ product, index = 0, priority = false, onQu
               title={hasVariants ? 'Select Options' : 'Add to Bag'}
               aria-label={`Add ${title} to Bag`}
             >
-              {justAdded ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+              {justAdded ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
             </button>
 
             <button
               type="button"
               onClick={handleBuyNow}
-              className="flex-1 h-9 px-3 rounded-xl bg-[#134e35] hover:bg-[#0c3322] active:bg-[#082216] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs hover:shadow-md transition-all duration-200 active:scale-95 cursor-pointer z-10 whitespace-nowrap group/buy"
+              className="flex-1 min-w-0 h-8 sm:h-9 px-2 sm:px-3 rounded-lg sm:rounded-xl bg-[#134e35] hover:bg-[#0c3322] active:bg-[#082216] text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 shadow-xs hover:shadow-md transition-all duration-200 active:scale-95 cursor-pointer z-10 whitespace-nowrap group/buy"
             >
               <span>Buy Now</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover/buy:translate-x-0.5" />
+              <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 hidden min-[390px]:inline-block transition-transform duration-200 group-hover/buy:translate-x-0.5" />
             </button>
           </div>
         </div>

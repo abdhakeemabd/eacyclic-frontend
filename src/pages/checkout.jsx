@@ -488,7 +488,12 @@ export default function Checkout() {
       });
     } catch (error) {
       console.error('Failed to place order:', error);
-      showError('Order Failed', error.response?.data?.error || 'Something went wrong while placing your order. Please try again.');
+      if (error?.response?.status === 401) {
+        showError('Session Expired', 'Please verify your email OTP to place your order.');
+        openAuthModal();
+      } else {
+        showError('Order Failed', error.response?.data?.error || 'Something went wrong while placing your order. Please try again.');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -528,16 +533,16 @@ export default function Checkout() {
         </div>
 
         {/* Stepper Progress Badges */}
-        <div className="flex items-center gap-3 mb-10 text-xs">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f0f4f1] text-[#134e35] font-semibold">
-            <Check className="w-3.5 h-3.5" />
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 mb-8 sm:mb-10 text-[11px] sm:text-xs">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f0f4f1] text-[#134e35] font-semibold whitespace-nowrap shrink-0">
+            <Check className="w-3.5 h-3.5 shrink-0" />
             <span>Your bag</span>
           </div>
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#14261c] text-white font-semibold shadow-xs">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#14261c] text-white font-semibold shadow-xs whitespace-nowrap shrink-0">
             <span>02</span>
-            <span>Delivery & Payment</span>
+            <span>Delivery &amp; Payment</span>
           </div>
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-gray-400 font-medium border border-gray-200">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-gray-400 font-medium border border-gray-200 whitespace-nowrap shrink-0">
             <span>03</span>
             <span>Confirmation</span>
           </div>
@@ -832,33 +837,33 @@ export default function Checkout() {
             </div>
 
             {/* 2. Payment Method: Cash on Delivery Only */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 shadow-xs">
-              <div className="flex items-center justify-between mb-5">
-                <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
+            <div className="bg-white rounded-2xl border border-gray-100 p-5 sm:p-8 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 whitespace-nowrap">
                   <span className="text-xs font-bold text-gray-400">02</span>
                   <span>Payment method</span>
                 </h2>
-                <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>100% Verified & Safe</span>
+                <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>100% Verified &amp; Safe</span>
                 </div>
               </div>
 
               {/* Dedicated Cash on Delivery Card */}
-              <div className="rounded-2xl border-2 border-[#134e35] bg-[#f8faf8] p-5 sm:p-6 shadow-xs relative overflow-hidden transition-all">
-                <div className="flex items-start gap-4">
+              <div className="rounded-2xl border-2 border-[#134e35] bg-[#f8faf8] p-4 sm:p-6 shadow-xs relative overflow-hidden transition-all">
+                <div className="flex items-start gap-3 sm:gap-4">
                   {/* Selected check circle */}
                   <div className="w-6 h-6 rounded-full bg-[#134e35] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                     <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                   </div>
 
-                  <div className="flex-1 space-y-2.5">
+                  <div className="flex-1 space-y-2.5 min-w-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-sm sm:text-base font-bold text-gray-900 flex items-center gap-2">
-                        <Banknote className="w-5 h-5 text-[#134e35]" />
+                        <Banknote className="w-5 h-5 text-[#134e35] shrink-0" />
                         <span>Cash on Delivery (Pay on Delivery)</span>
                       </span>
-                      <span className="text-[11px] bg-[#134e35] text-white px-2.5 py-0.5 rounded-full font-bold">
+                      <span className="text-[11px] bg-[#134e35] text-white px-2.5 py-0.5 rounded-full font-bold whitespace-nowrap">
                         Pay at Doorstep
                       </span>
                     </div>

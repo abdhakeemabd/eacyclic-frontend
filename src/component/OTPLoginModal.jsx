@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useUser } from '../context/UserContext';
-import { FaEnvelope, FaKey, FaTimes, FaLock, FaCheckCircle, FaExclamationCircle, FaArrowLeft, FaSpinner } from 'react-icons/fa';
+import { pushToast } from '../utils/feedbackBus';
+import { FaEnvelope, FaKey, FaTimes, FaCheckCircle, FaExclamationCircle, FaArrowLeft, FaSpinner, FaRedo } from 'react-icons/fa';
 import Logo from '../assets/images/logo/logo.png';
 
 const OTPLoginModal = ({ isOpen, onClose, onSuccess }) => {
@@ -12,6 +13,7 @@ const OTPLoginModal = ({ isOpen, onClose, onSuccess }) => {
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [slowNotice, setSlowNotice] = useState(false);
+  const [resending, setResending] = useState(false);
   const [timer, setTimer] = useState(0);
 
   const inputRefs = useRef([]);
@@ -43,34 +45,79 @@ const OTPLoginModal = ({ isOpen, onClose, onSuccess }) => {
 
   const handleSendOTP = async (e) => {
     if (e) e.preventDefault();
-    if (!email || !email.includes('@')) {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setError('Please enter a valid email address');
       return;
     }
 
+    setEmail(cleanEmail);
     setError('');
     setSuccessMsg('');
     setLoading(true);
 
-    const res = await sendOTP(email);
+    const res = await sendOTP(cleanEmail);
     setLoading(false);
 
     if (res.success) {
       setStep(2);
-      setTimer(60);
+      setTimer(res.cooldown || 30);
       setOtpDigits(['', '', '', '', '', '']);
-      setSuccessMsg(`We sent a 6-digit verification code to ${email}`);
+      setSuccessMsg(`Sent a new 6-digit verification code to ${cleanEmail}`);
+      pushToast({
+        title: 'Verification Code Sent',
+        description: `Check your Gmail inbox (${cleanEmail}) for your new 6-digit code.`,
+        variant: 'info',
+        duration: 4500,
+      });
 
       setTimeout(() => {
         inputRefs.current[0]?.focus();
       }, 150);
+    } else if (res.status === 429 && res.retryAfter) {
+      setStep(2);
+      setTimer(res.retryAfter);
+      setError(res.error || `Please wait ${res.retryAfter}s before requesting another code.`);
     } else {
       setError(res.error || 'Failed to send OTP. Please try again.');
     }
   };
 
+  const handleResendOTP = async () => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || timer > 0 || loading || resending) return;
+
+    setError('');
+    setSuccessMsg('');
+    setResending(true);
+
+    const res = await sendOTP(cleanEmail);
+    setResending(false);
+
+    if (res.success) {
+      setTimer(res.cooldown || 30);
+      setOtpDigits(['', '', '', '', '', '']);
+      setSuccessMsg(`Sent a fresh 6-digit code to ${cleanEmail}. Previous codes are no longer valid.`);
+      pushToast({
+        title: 'New OTP Sent',
+        description: `A fresh 6-digit code was sent to ${cleanEmail}. Use only the newest code.`,
+        variant: 'success',
+        duration: 4500,
+      });
+      setTimeout(() => {
+        inputRefs.current[0]?.focus();
+      }, 120);
+    } else {
+      if (res.status === 429 && res.retryAfter) {
+        setTimer(res.retryAfter);
+      }
+      setError(res.error || 'Could not resend OTP. Please try again.');
+    }
+  };
+
   const handleVerifyOTP = async (e) => {
     if (e) e.preventDefault();
+    const cleanEmail = email.trim().toLowerCase();
     const fullOtp = otpDigits.join('');
 
     if (fullOtp.length !== 6) {
@@ -81,17 +128,27 @@ const OTPLoginModal = ({ isOpen, onClose, onSuccess }) => {
     setError('');
     setLoading(true);
 
-    const res = await verifyOTP(email, fullOtp);
+    const res = await verifyOTP(cleanEmail, fullOtp);
     setLoading(false);
 
     if (res.success) {
       setStep(3); // Success Screen
+      pushToast({
+        title: 'Email Verified',
+        description: `Signed in as ${cleanEmail}.`,
+        variant: 'success',
+        duration: 3500,
+      });
       setTimeout(() => {
         if (onSuccess) onSuccess(res.data);
         onClose();
         resetForm();
-      }, 1400);
+      }, 1200);
     } else {
+      if (['EXPIRED', 'MAX_ATTEMPTS', 'NOT_FOUND'].includes(res.code)) {
+        setTimer(0);
+        setOtpDigits(['', '', '', '', '', '']);
+      }
       setError(res.error || 'Invalid verification code');
     }
   };
@@ -327,22 +384,28 @@ const OTPLoginModal = ({ isOpen, onClose, onSuccess }) => {
               </button>
 
               {/* Resend Timer */}
-              <div className="text-center text-xs text-gray-500 pt-1">
-                Didn't receive code?{' '}
-                {timer > 0 ? (
-                  <span className="font-bold text-[#134e35]">
-                    Resend in {timer}s
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleSendOTP}
-                    disabled={loading}
-                    className="font-bold text-[#134e35] hover:underline cursor-pointer disabled:opacity-50"
-                  >
-                    Resend Code Now
-                  </button>
-                )}
+              <div className="text-center space-y-1.5 pt-1">
+                <div className="text-xs text-gray-500">
+                  Didn&apos;t receive the latest code?{' '}
+                  {timer > 0 ? (
+                    <span className="font-bold text-[#134e35] tabular-nums">
+                      Resend in {timer}s
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleResendOTP}
+                      disabled={loading || resending}
+                      className="inline-flex items-center gap-1.5 font-bold text-[#134e35] hover:underline cursor-pointer disabled:opacity-50"
+                    >
+                      <FaRedo className={`text-[10px] ${resending ? 'animate-spin' : ''}`} />
+                      <span>{resending ? 'Sending new code...' : 'Resend New Code'}</span>
+                    </button>
+                  )}
+                </div>
+                <p className="text-[11px] text-gray-400">
+                  Check Spam or Promotions if you don&apos;t see the email in Primary.
+                </p>
               </div>
             </form>
           )}

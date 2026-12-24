@@ -11,6 +11,7 @@ import { useCart } from '../context/CartContext';
 import { useUser } from '../context/UserContext';
 import ImageLoader from '../component/image-loader';
 import { showConfirm, showSuccess, showError } from '../utils/swalUtils';
+import Logo from '../assets/images/logo/logo.png';
 
 export default function OrderStatus() {
   const { orderId } = useParams();
@@ -176,8 +177,24 @@ export default function OrderStatus() {
   ];
 
   return (
-    <div className="bg-[#f8f9f8] min-h-screen py-8 sm:py-12 print:bg-white print:py-0">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-12 max-w-5xl">
+    <div className="bg-[#f8f9f8] min-h-screen py-8 pb-24 sm:py-12 print:min-h-0 print:bg-white print:py-0 print:pb-0">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-12 max-w-5xl print:max-w-none print:px-0">
+
+        {/* Dedicated Clean Print Invoice Header (Hidden on Screen) */}
+        <div className="hidden print:flex items-center justify-between pb-4 mb-4 border-b-2 border-[#134e35]">
+          <div className="flex items-center gap-3">
+            <img src={Logo} alt="Eacyclic" className="h-9 object-contain" />
+            <div>
+              <div className="text-sm font-bold text-gray-900">Eacyclic Online Store</div>
+              <div className="text-[10px] text-gray-600">Edavannappara, Malappuram, Kerala • eacyclic.com • +91 98460 07257</div>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-[#134e35]">Order Invoice</div>
+            <div className="text-xs font-bold text-gray-900">#{order.id}</div>
+            <div className="text-[10px] text-gray-500">{formattedDate}</div>
+          </div>
+        </div>
         
         {/* Navigation & Header Actions (Hidden in Print) */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 print:hidden">
@@ -189,24 +206,24 @@ export default function OrderStatus() {
             <span>Continue shopping</span>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleOrderAgain}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#134e35] hover:bg-[#0e3a27] text-white rounded-lg text-xs font-bold transition-colors shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#134e35] hover:bg-[#0e3a27] text-white rounded-lg text-xs font-bold transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Order Again (1-Click)</span>
             </button>
             <button
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Download Invoice</span>
             </button>
             <button
               onClick={fetchOrderDetails}
-              className="p-1.5 bg-white border border-gray-200 rounded-lg text-gray-600 hover:text-black hover:bg-gray-50 transition-colors shadow-2xs"
+              className="p-1.5 bg-white border border-gray-200 rounded-lg text-gray-600 hover:text-black hover:bg-gray-50 transition-colors shadow-2xs cursor-pointer"
               title="Refresh status"
             >
               <RefreshCw className="w-3.5 h-3.5" />
@@ -236,10 +253,10 @@ export default function OrderStatus() {
         )}
 
         {/* Main Order Card */}
-        <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden mb-6">
+        <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden mb-6 print:shadow-none print:border-gray-300 print:mb-3">
           
           {/* Order Meta Bar */}
-          <div className="bg-[#f9faf9] border-b border-gray-200/80 p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="bg-[#f9faf9] border-b border-gray-200/80 p-4 sm:p-6 print:p-3.5 flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
@@ -290,7 +307,7 @@ export default function OrderStatus() {
           </div>
 
           {/* Stepper Tracking Visualizer (Amazon / Flipkart Style) */}
-          <div className="p-6 sm:p-8 border-b border-gray-100">
+          <div className="p-6 sm:p-8 print:p-4 border-b border-gray-100">
             {isCancelled ? (
               <div className="bg-rose-50/70 border border-rose-100 rounded-xl p-5 flex items-center gap-3.5">
                 <XCircle className="w-6 h-6 text-rose-600 shrink-0" />
@@ -306,11 +323,11 @@ export default function OrderStatus() {
             ) : (
               <div>
                 {/* Expected Delivery Banner */}
-                <div className="mb-8">
+                <div className="mb-8 print:mb-4">
                   <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
                     DELIVERY STATUS
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
+                  <h3 className="text-xl sm:text-2xl print:text-lg font-bold text-gray-900 flex items-center gap-2">
                     {order.status === 'delivered' ? (
                       <span className="text-emerald-700">Delivered</span>
                     ) : (
@@ -330,14 +347,14 @@ export default function OrderStatus() {
 
                 {/* Progress Bar / Stepper */}
                 <div className="relative">
-                  <div className="hidden sm:block absolute top-1/2 left-0 right-0 h-1 bg-gray-200 -translate-y-1/2 z-0">
+                  <div className="hidden sm:block absolute top-1/2 left-0 right-0 h-1 bg-gray-200 -translate-y-1/2 z-0 print:hidden">
                     <div 
                       className="h-full bg-[#134e35] transition-all duration-500"
                       style={{ width: `${(currentStep / (steps.length - 1)) * 100}%` }}
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 relative z-10">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 print:grid-cols-4 print:gap-2 relative z-10">
                     {steps.map((step, idx) => {
                       const Icon = step.icon;
                       const isCompleted = idx <= currentStep;
@@ -345,10 +362,10 @@ export default function OrderStatus() {
 
                       return (
                         <div key={idx} className="flex sm:flex-col items-center gap-3 sm:gap-2 text-left sm:text-center">
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                          <div className={`w-10 h-10 print:w-8 print:h-8 rounded-full flex items-center justify-center shrink-0 transition-all ${
                             isCompleted
-                              ? 'bg-[#134e35] text-white ring-4 ring-[#134e35]/15'
-                              : 'bg-gray-100 text-gray-400 border border-gray-200'
+                              ? 'bg-[#134e35] text-white ring-4 ring-[#134e35]/15 print:bg-white print:text-[#134e35] print:border-2 print:border-[#134e35] print:ring-0'
+                              : 'bg-gray-100 text-gray-400 border border-gray-200 print:bg-white print:border print:border-gray-300'
                           }`}>
                             <Icon className="w-4 h-4" />
                           </div>
@@ -370,10 +387,10 @@ export default function OrderStatus() {
           </div>
 
           {/* 3-Column Info Cards: Delivery Address, Payment, Assistance */}
-          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-gray-100 border-b border-gray-100 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-3 print:grid-cols-3 divide-y md:divide-y-0 md:divide-x print:divide-y-0 print:divide-x divide-gray-100 border-b border-gray-100 text-xs">
             
             {/* Delivery Address */}
-            <div className="p-6 space-y-2">
+            <div className="p-6 print:p-3.5 space-y-2 print:space-y-1">
               <h4 className="font-bold text-gray-900 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-[#134e35]" />
                 <span>Shipping Address</span>
@@ -395,7 +412,7 @@ export default function OrderStatus() {
             </div>
 
             {/* Payment Info */}
-            <div className="p-6 space-y-2">
+            <div className="p-6 print:p-3.5 space-y-2 print:space-y-1">
               <h4 className="font-bold text-gray-900 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                 <CreditCard className="w-3.5 h-3.5 text-[#134e35]" />
                 <span>Payment Method</span>
@@ -424,7 +441,7 @@ export default function OrderStatus() {
             </div>
 
             {/* Order Summary Breakdown */}
-            <div className="p-6 space-y-2 bg-[#fafbfa] md:bg-white">
+            <div className="p-6 print:p-3.5 space-y-2 print:space-y-1 bg-[#fafbfa] md:bg-white">
               <h4 className="font-bold text-gray-900 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                 <ShoppingBag className="w-3.5 h-3.5 text-[#134e35]" />
                 <span>Order Summary</span>
@@ -452,7 +469,7 @@ export default function OrderStatus() {
           </div>
 
           {/* Ordered Items List */}
-          <div className="p-6 sm:p-8">
+          <div className="p-6 sm:p-8 print:p-4">
             <h4 className="font-bold text-gray-900 text-sm mb-4">
               Items in this shipment ({order.items?.length || 0})
             </h4>
@@ -546,16 +563,16 @@ export default function OrderStatus() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
             <Link
               to="/contact"
-              className="w-full sm:w-auto text-center px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-full text-xs font-semibold transition-colors"
+              className="flex-1 sm:flex-initial text-center px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-full text-xs font-semibold transition-colors whitespace-nowrap"
             >
               Contact Support
             </Link>
             <Link
               to="/product"
-              className="w-full sm:w-auto text-center px-5 py-2 bg-[#134e35] hover:bg-[#0e3a27] text-white rounded-full text-xs font-semibold transition-colors"
+              className="flex-1 sm:flex-initial text-center px-5 py-2.5 bg-[#134e35] hover:bg-[#0e3a27] text-white rounded-full text-xs font-semibold transition-colors whitespace-nowrap"
             >
               Continue Shopping
             </Link>
