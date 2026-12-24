@@ -199,14 +199,22 @@ export const UserProvider = ({ children }) => {
       return { 
         success: true, 
         message: response.data.message, 
-        email: response.data.email
+        email: response.data.email,
+        cooldown: response.data.cooldown || 30,
+        expiresIn: response.data.expires_in || 300,
       };
 
 
     } catch (err) {
       const errMsg = err.response?.data?.error || err.message;
       setError(errMsg);
-      return { success: false, error: errMsg };
+      return {
+        success: false,
+        error: errMsg,
+        retryAfter: err.response?.data?.retry_after,
+        code: err.response?.data?.code,
+        status: err.response?.status,
+      };
     } finally {
       setLoading(false);
     }
@@ -231,7 +239,12 @@ export const UserProvider = ({ children }) => {
     } catch (err) {
       const errMsg = err.response?.data?.error || err.message;
       setError(errMsg);
-      return { success: false, error: errMsg };
+      return {
+        success: false,
+        error: errMsg,
+        code: err.response?.data?.code,
+        attemptsRemaining: err.response?.data?.attempts_remaining,
+      };
     } finally {
       setLoading(false);
     }

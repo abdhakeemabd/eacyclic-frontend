@@ -488,7 +488,12 @@ export default function Checkout() {
       });
     } catch (error) {
       console.error('Failed to place order:', error);
-      showError('Order Failed', error.response?.data?.error || 'Something went wrong while placing your order. Please try again.');
+      if (error?.response?.status === 401) {
+        showError('Session Expired', 'Please verify your email OTP to place your order.');
+        openAuthModal();
+      } else {
+        showError('Order Failed', error.response?.data?.error || 'Something went wrong while placing your order. Please try again.');
+      }
     } finally {
       setIsSubmitting(false);
     }
