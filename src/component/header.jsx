@@ -93,7 +93,7 @@ export default function Header() {
   return (
     <>
       {/* 1. Top Announcement Bar */}
-      <div className="bg-[#134e35] text-white py-2 px-4 text-center text-[11px] sm:text-xs font-medium tracking-wide flex items-center justify-center gap-1.5">
+      <div className="bg-[#134e35] text-white py-2 px-4 text-center text-[11px] sm:text-xs font-medium tracking-wide flex items-center justify-center gap-1.5 print:hidden">
         <span>Cash on Delivery & Free Doorstep Shipping across Kerala & India</span>
         <Link to="/product" className="inline-flex items-center hover:underline font-bold ml-1">
           <span>Shop now ↗</span>
@@ -101,7 +101,7 @@ export default function Header() {
       </div>
 
       {/* 2. Main Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-2xs transition-all">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-2xs transition-all print:hidden">
         <div className="container mx-auto px-5 sm:px-8 lg:px-16 h-16 sm:h-20 flex items-center justify-between">
           {/* Mobile Menu Hamburger */}
           <div className="md:hidden flex items-center">

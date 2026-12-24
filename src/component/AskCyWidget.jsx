@@ -2,10 +2,11 @@ import React, { useState, useRef, useEffect } from 'react';
 import { MessageSquare, X, RotateCcw, ArrowUp, ShoppingBag, Check } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import ImageLoader from './image-loader';
 
 export default function AskCyWidget() {
+  const { pathname } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState('');
@@ -115,13 +116,16 @@ export default function AskCyWidget() {
     setMessages([]);
   };
 
+  // Keep checkout and cart screens distraction-free on mobile
+  if (['/checkout', '/cart'].includes(pathname)) return null;
+
   return (
     <>
       {/* Floating Trigger Pill */}
-      <div className="fixed bottom-6 right-6 z-40">
+      <div className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-40 print:hidden">
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center gap-2.5 bg-[#121c18] hover:bg-[#1c2c26] text-white px-4 py-2.5 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 border border-white/10"
+          className="flex items-center gap-2 bg-[#121c18] hover:bg-[#1c2c26] text-white px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 border border-white/10"
           aria-label="Ask Musthu shopping assistant"
         >
           <div className="w-5 h-5 rounded-full bg-[#134e35] flex items-center justify-center text-[10px] font-bold">
@@ -134,7 +138,7 @@ export default function AskCyWidget() {
 
       {/* Chat Companion Window */}
       {isOpen && (
-        <div className="fixed bottom-20 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[390px] h-[550px] max-h-[82vh] bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden z-50 animate-fadeIn font-sans">
+        <div className="fixed bottom-20 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[390px] h-[550px] max-h-[82vh] bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden z-50 animate-fadeIn font-sans print:hidden">
           
           {/* Header */}
           <div className="bg-[#121c18] text-white px-5 py-4 flex items-center justify-between border-b border-white/10">

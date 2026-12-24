@@ -5,7 +5,7 @@ import Logo from '../assets/images/logo/logo.png';
 
 export default function Footer() {
   return (
-    <footer className="w-full">
+    <footer className="w-full print:hidden">
       {/* 1. "Closer to You" Banner (Screenshot 3) */}
       <section className="bg-[#eaf4ee] py-14 sm:py-20 border-t border-b border-[#dde9e2]">
         <div className="container mx-auto px-6 sm:px-8 lg:px-16 max-w-4xl text-left sm:text-left">
