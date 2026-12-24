@@ -25,22 +25,35 @@ export const warmupBackend = () => {
   return warmupPromise;
 };
 
+const isCustomerOnlyEndpoint = (url = '') =>
+  url.includes('/cart') ||
+  url.includes('/user/profile') ||
+  url.includes('/orders/my_orders') ||
+  url.includes('/reorder') ||
+  url === '/auth/logout' ||
+  url === '/auth/logout-all';
+
 // Add a request interceptor to attach the auth token
 api.interceptors.request.use((config) => {
+  const url = config.url || '';
   const isAuthEndpoint =
-    config.url.includes('/login') ||
-    config.url.includes('/register') ||
-    config.url.includes('/send-otp') ||
-    config.url.includes('/verify-otp') ||
-    config.url.includes('/health');
+    url.includes('/login') ||
+    url.includes('/register') ||
+    url.includes('/send-otp') ||
+    url.includes('/verify-otp') ||
+    url.includes('/health');
   if (!isAuthEndpoint) {
-    // Prioritize adminToken when accessing admin routes or endpoints to prevent customer token collision
-    const isAdminRoute = (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) || config.url.includes('/admin/');
-    const token = isAdminRoute
-      ? (localStorage.getItem('adminToken') || localStorage.getItem('authToken'))
-      : (localStorage.getItem('authToken') || localStorage.getItem('userToken') || localStorage.getItem('adminToken'));
+    const isAdminPage = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+    const customerOnly = isCustomerOnlyEndpoint(url);
+    const isAdminRequest = !customerOnly && (isAdminPage || url.includes('/admin/'));
+
+    const token = isAdminRequest
+      ? localStorage.getItem('adminToken')
+      : (localStorage.getItem('authToken') || localStorage.getItem('userToken'));
+
     if (token) {
       config.headers.Authorization = `Token ${token}`;
+      config._authScope = isAdminRequest ? 'admin' : 'customer';
     }
   }
   return config;
@@ -56,16 +69,17 @@ api.interceptors.response.use(
       const url = error.config?.url || '';
       const isLoginOrAuth = url.includes('/login') || url.includes('/verify-otp');
       if (!isLoginOrAuth) {
-        // Clear expired or revoked session tokens
-        localStorage.removeItem('adminToken');
-        localStorage.removeItem('adminUser');
-        localStorage.removeItem('authToken');
-        localStorage.removeItem('user');
-        localStorage.removeItem('userToken');
-
-        // Redirect admin users to login page if currently on admin portal
-        if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin') && !window.location.pathname.includes('/admin/login')) {
-          window.location.href = '/admin/login?expired=1';
+        const scope = error.config?._authScope;
+        if (scope === 'admin') {
+          localStorage.removeItem('adminToken');
+          localStorage.removeItem('adminUser');
+          if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin') && !window.location.pathname.includes('/admin/login')) {
+            window.location.href = '/admin/login?expired=1';
+          }
+        } else {
+          localStorage.removeItem('authToken');
+          localStorage.removeItem('user');
+          localStorage.removeItem('userToken');
         }
       }
     }

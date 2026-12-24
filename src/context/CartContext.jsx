@@ -46,10 +46,11 @@ export const CartProvider = ({ children }) => {
 
   const { isAuthenticated } = useUser();
 
-  // Fetch cart from API if authenticated
+  // Fetch cart from API if authenticated (skip on admin pages to avoid unnecessary customer calls)
   useEffect(() => {
     const fetchCart = async () => {
-      if (isAuthenticated) {
+      const isAdminPage = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+      if (isAuthenticated && !isAdminPage) {
         try {
           const response = await cartAPI.getCart();
           if (response.data && response.data.items) {
