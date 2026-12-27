@@ -9,12 +9,82 @@ import {
   slugifyCategory,
 } from './seo';
 
-const cleanStr = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const cleanStr = (s) =>
+  sanitizeProductText(s || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+
+const cleanBaseStr = (s) =>
+  sanitizeProductText(s || '')
+    .replace(/\([^)]*\)/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+
+/**
+ * Reject stale Vite dev paths like `/src/assets/...` that cannot load in production.
+ */
+export function isUsableImageUrl(url) {
+  const s = resolveImgSrc(url).trim();
+  if (!s) return false;
+  if (s.startsWith('/src/assets/')) return false;
+  return true;
+}
+
+/**
+ * Match a remote database product to its bundled local asset entry.
+ * Handles typos (e.g. Loundry -> Laundry), parenthetical suffixes
+ * (e.g. "(Deep Clean Pack)" or bed dimensions), and disambiguates duplicate
+ * titles by closest selling price (e.g. Laundry Pods ₹179 vs ₹84).
+ */
+export function matchLocalProduct(fp, localList) {
+  if (!fp || !Array.isArray(localList) || localList.length === 0) return undefined;
+  const fpClean = cleanStr(fp.name || fp.title);
+  const fpBase = cleanBaseStr(fp.name || fp.title);
+  const fpPrice = parseFloat(fp.offerPrice ?? fp.price ?? 0) || 0;
+
+  const pickBest = (candidates) => {
+    if (candidates.length === 0) return undefined;
+    if (candidates.length === 1 || fpPrice <= 0) {
+      return candidates.find((c) => cleanStr(c.title || c.name) === fpClean) || candidates[0];
+    }
+    return [...candidates].sort((a, b) => {
+      const da = Math.abs((parseFloat(a.offerPrice ?? a.price ?? 0) || 0) - fpPrice);
+      const db = Math.abs((parseFloat(b.offerPrice ?? b.price ?? 0) || 0) - fpPrice);
+      if (Math.abs(da - db) > 0.01) return da - db;
+      const aExact = cleanStr(a.title || a.name) === fpClean ? 0 : 1;
+      const bExact = cleanStr(b.title || b.name) === fpClean ? 0 : 1;
+      return aExact - bExact;
+    })[0];
+  };
+
+  // 1. Exact + base title match (disambiguated by closest price, exact title wins ties)
+  const exact = localList.filter((ip) => cleanStr(ip.title || ip.name) === fpClean);
+  const baseMatches =
+    fpBase.length >= 6
+      ? localList.filter((ip) => cleanBaseStr(ip.title || ip.name) === fpBase)
+      : [];
+  const combined = Array.from(new Set([...exact, ...baseMatches]));
+  if (combined.length > 0) return pickBest(combined);
+
+  // 2. Prefix match for slightly truncated/extended titles
+  if (fpBase.length >= 12) {
+    const prefixMatches = localList.filter((ip) => {
+      const ipBase = cleanBaseStr(ip.title || ip.name);
+      return ipBase.length >= 12 && (fpBase.startsWith(ipBase) || ipBase.startsWith(fpBase));
+    });
+    if (prefixMatches.length > 0) return pickBest(prefixMatches);
+  }
+
+  return undefined;
+}
 
 export function normalizeProduct(p, fallbackIdx = 0) {
   if (!p) return null;
-  const rawGallery = Array.isArray(p.gallery) ? p.gallery.map(resolveImgSrc).filter(Boolean) : [];
-  const rawImg = resolveImgSrc(p.image_url) || resolveImgSrc(p.image) || rawGallery[0] || '';
+  const rawGallery = Array.isArray(p.gallery)
+    ? p.gallery.map(resolveImgSrc).filter(isUsableImageUrl)
+    : [];
+  const candidateImg = resolveImgSrc(p.image_url) || resolveImgSrc(p.image);
+  const rawImg = isUsableImageUrl(candidateImg) ? candidateImg : rawGallery[0] || '';
   const gallery = rawGallery.length > 0 ? rawGallery : rawImg ? [rawImg] : [];
 
   const basePrice = parseFloat(p.offerPrice ?? p.price ?? 0) || 0;
@@ -106,11 +176,10 @@ export function getLocalCatalog() {
 }
 
 function mergeRemoteWithLocal(remoteProducts) {
+  const matchedLocalIds = new Set();
   const enriched = remoteProducts.filter(isRealPublicProduct).map((fp) => {
-    const fpClean = cleanStr(fp.name || fp.title);
-    const matched = normalizedLocalProducts.find(
-      (ip) => cleanStr(ip.title || ip.name) === fpClean
-    );
+    const matched = matchLocalProduct(fp, normalizedLocalProducts);
+    if (matched) matchedLocalIds.add(String(matched.id));
 
     const isExternalUpload =
       typeof fp.image_url === 'string' &&
@@ -120,12 +189,14 @@ function mergeRemoteWithLocal(remoteProducts) {
 
     const localImage = matched?.gallery?.[0] || matched?.image || '';
     const localGallery = matched?.gallery?.length > 0 ? matched.gallery : localImage ? [localImage] : [];
-    const resolvedImage = isExternalUpload ? fp.image_url : localImage || fp.image_url || '';
+    const safeRemoteImg = isUsableImageUrl(fp.image_url) ? fp.image_url : '';
+    const safeRemoteGallery = Array.isArray(fp.gallery) ? fp.gallery.filter(isUsableImageUrl) : [];
+    const resolvedImage = isExternalUpload ? fp.image_url : localImage || safeRemoteImg || '';
     const resolvedGallery =
       localGallery.length > 0
         ? localGallery
-        : Array.isArray(fp.gallery) && fp.gallery.length > 0
-        ? fp.gallery
+        : safeRemoteGallery.length > 0
+        ? safeRemoteGallery
         : resolvedImage
         ? [resolvedImage]
         : [];
@@ -152,8 +223,7 @@ function mergeRemoteWithLocal(remoteProducts) {
     return normalizeProduct(merged);
   });
 
-  const seenNames = new Set(enriched.map((p) => cleanStr(p.name)));
-  const missingLocal = normalizedLocalProducts.filter((ip) => !seenNames.has(cleanStr(ip.name)));
+  const missingLocal = normalizedLocalProducts.filter((ip) => !matchedLocalIds.has(String(ip.id)));
 
   return sortNewestFirst([...enriched, ...missingLocal]);
 }
