@@ -1,5 +1,9 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { setCheckoutState } from '@/lib/navState';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useUser } from '../context/UserContext';
 import { useCart } from '../context/CartContext';
@@ -55,8 +59,8 @@ function Profile() {
     reorderOrder
   } = useCart();
 
-  const navigate = useNavigate();
-  const location = useLocation();
+  const router = useRouter();
+  const nextSearchParams = useSearchParams();
 
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState('personal'); // 'personal' | 'orders' | 'cart' | 'wishlist'
@@ -95,13 +99,13 @@ function Profile() {
 
   // Sync tab from URL query params or location state
   useEffect(() => {
-    const searchParams = new URLSearchParams(location.search);
+    const searchParams = new URLSearchParams(nextSearchParams ? nextSearchParams.toString() : '');
     const tabParam = searchParams.get('tab');
     const validTabs = ['personal', 'orders', 'cart', 'wishlist'];
     if (tabParam && validTabs.includes(tabParam)) {
       setActiveTab(tabParam);
-    } else if (location.state?.tab && validTabs.includes(location.state.tab)) {
-      setActiveTab(location.state.tab);
+    } else if (false && validTabs.includes('personal')) {
+      setActiveTab('personal');
     }
   }, [location]);
 
@@ -199,7 +203,7 @@ function Profile() {
       if (result.isConfirmed) {
         logout();
         localStorage.removeItem('userProfile');
-        navigate('/', { replace: true });
+        router.replace('/');
         showInfo(
           'Logged Out',
           'You have been signed out. Please log in to access your account.',
@@ -246,7 +250,7 @@ function Profile() {
               Sign In / Login
             </button>
             <Link
-              to="/"
+              href="/"
               className="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all block text-center"
             >
               Back to Home
@@ -269,7 +273,7 @@ function Profile() {
         {/* Top Breadcrumb Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 bg-white px-6 py-4 rounded-2xl shadow-sm border border-slate-200/70">
           <div className="flex items-center gap-2 text-sm text-slate-500 font-medium">
-            <Link to="/" className="hover:text-orange-600 transition-colors">Home</Link>
+            <Link href="/" className="hover:text-orange-600 transition-colors">Home</Link>
             <ChevronRight className="w-4 h-4 text-slate-400" />
             <span className="font-bold text-slate-900">User Dashboard</span>
           </div>
@@ -759,7 +763,7 @@ function Profile() {
                       You haven't placed any orders yet. Discover our collection and get started!
                     </p>
                     <Link
-                      to="/product"
+                      href="/product"
                       className="inline-block mt-2 px-5 py-2.5 bg-[#134e35] hover:bg-[#0e3a27] text-white text-xs font-bold rounded-full transition-colors"
                     >
                       Start Shopping
@@ -841,7 +845,8 @@ function Profile() {
                                 onClick={async () => {
                                   const { items: reorderItems } = await reorderOrder(ord);
                                   if (reorderItems.length > 0) {
-                                    navigate('/checkout', { state: { cartItems: reorderItems } });
+                                    setCheckoutState({ cartItems: reorderItems });
+      router.push('/checkout');
                                   }
                                 }}
                                 className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-xs font-bold transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
@@ -850,13 +855,13 @@ function Profile() {
                                 Buy Again
                               </button>
                               <Link
-                                to={`/order-status/${ord.id}`}
+                                href={`/order-status/${ord.id}`}
                                 className="px-4 py-2 bg-[#134e35] hover:bg-[#0e3a27] text-white rounded-xl text-xs font-bold transition-colors shadow-2xs"
                               >
                                 Track Package
                               </Link>
                               <Link
-                                to={`/order-status/${ord.id}`}
+                                href={`/order-status/${ord.id}`}
                                 className="px-3 py-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold transition-colors"
                               >
                                 View Order Details
@@ -906,7 +911,7 @@ function Profile() {
                       Browse our products and add items to your cart to review them here.
                     </p>
                     <Link
-                      to="/product"
+                      href="/product"
                       className="inline-flex items-center gap-2 px-5 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold rounded-xl transition-all shadow-md"
                     >
                       Browse Products
@@ -930,7 +935,7 @@ function Profile() {
                               className="w-16 h-16 object-cover rounded-lg bg-white border border-slate-200 shrink-0"
                             />
                             <div>
-                              <Link to={`/product-view/${item.id}`} className="font-bold text-slate-800 hover:text-orange-600 text-sm line-clamp-1">
+                              <Link href={`/product-view/${item.id}`} className="font-bold text-slate-800 hover:text-orange-600 text-sm line-clamp-1">
                                 {item.title}
                               </Link>
                               <div className="text-xs text-slate-500 font-semibold mt-0.5">
@@ -994,7 +999,7 @@ function Profile() {
                       </div>
 
                       <button
-                        onClick={() => navigate('/checkout', { state: { cartItems: cart } })}
+                        onClick={() => { setCheckoutState({ cartItems: cart }); router.push('/checkout'); }}
                         className="w-full py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
                       >
                         Proceed to Checkout
@@ -1031,7 +1036,7 @@ function Profile() {
                       Heart items while browsing to save them for later!
                     </p>
                     <Link
-                      to="/product"
+                      href="/product"
                       className="inline-flex items-center gap-2 px-5 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold rounded-xl transition-all shadow-md"
                     >
                       Explore Products
@@ -1062,7 +1067,7 @@ function Profile() {
                           </div>
 
                           <div className="p-4 space-y-1.5">
-                            <Link to={`/product-view/${product.id}`}>
+                            <Link href={`/product-view/${product.id}`}>
                               <h4 className="font-bold text-slate-800 hover:text-orange-600 text-sm line-clamp-1">
                                 {product.title || product.name}
                               </h4>

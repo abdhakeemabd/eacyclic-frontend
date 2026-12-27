@@ -1,14 +1,18 @@
+'use client';
+
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Search, X, Truck, SlidersHorizontal } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { useProducts } from '../context/ProductContext';
 import ProductSkeleton from './product-skeleton';
 import QuickViewModal from './QuickViewModal';
 import ProductCard from './ProductCard';
+import { normalizeCategory, slugifyCategory } from '@/lib/seo';
 
-export default function Products() {
-  const [activeTab, setActiveTab] = useState('All');
-  const [searchTerm, setSearchTerm] = useState('');
+export default function Products({ initialCategory = null, initialSearch = '' }) {
+  const [activeTab, setActiveTab] = useState(initialCategory ? normalizeCategory(initialCategory) : 'All');
+  const [searchTerm, setSearchTerm] = useState(initialSearch || '');
   const [sortBy, setSortBy] = useState('featured');
   const [freeOnly, setFreeOnly] = useState(false);
   const [visibleCount, setVisibleCount] = useState(16);
@@ -17,7 +21,7 @@ export default function Products() {
 
   const { products, loading } = useProducts();
 
-  const location = useLocation();
+  const searchParams = useSearchParams();
   const observer = useRef();
 
   const categories = useMemo(() => {
@@ -61,12 +65,11 @@ export default function Products() {
   }, [products, searchTerm, activeTab, freeOnly, sortBy]);
 
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const search = params.get('search');
-    const category = params.get('category');
-    if (search) setSearchTerm(search);
-    if (category) setActiveTab(category);
-  }, [location.search]);
+    const search = searchParams?.get('search');
+    const category = searchParams?.get('category');
+    if (search !== null && search !== undefined) setSearchTerm(search);
+    if (category) setActiveTab(normalizeCategory(category));
+  }, [searchParams]);
 
   const lastProductElementRef = useCallback((node) => {
     if (observer.current) observer.current.disconnect();
@@ -119,13 +122,18 @@ export default function Products() {
                 ? products.length
                 : products.filter(p => p.category === cat).length;
               const isActive = activeTab === cat;
+              const href = cat === 'All' ? '/product' : `/category/${slugifyCategory(cat)}`;
 
               return (
-                <button
+                <Link
                   key={cat}
-                  onClick={() => {
-                    setActiveTab(cat);
-                    setVisibleCount(16);
+                  href={href}
+                  onClick={(e) => {
+                    if (!initialCategory) {
+                      e.preventDefault();
+                      setActiveTab(cat);
+                      setVisibleCount(16);
+                    }
                   }}
                   className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
                     isActive
@@ -137,7 +145,7 @@ export default function Products() {
                   <span className={`text-[10px] ${isActive ? 'text-white/80' : 'text-gray-400'}`}>
                     ({count})
                   </span>
-                </button>
+                </Link>
               );
             })}
           </div>

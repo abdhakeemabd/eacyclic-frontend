@@ -1,9 +1,13 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import { X, Check, ShoppingBag, ArrowRight, Minus, Plus, ShieldCheck, Truck, RotateCcw, ExternalLink, Sparkles } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { useCart } from '../context/CartContext';
 import { useUser } from '../context/UserContext';
 import ImageLoader from './image-loader';
+import { setCheckoutState } from '@/lib/navState';
+import { resolveImgSrc } from '@/lib/seo';
 import { 
   getColorHex, 
   getSizeLabel, 
@@ -17,7 +21,7 @@ import {
 export default function QuickViewModal({ product, isOpen, onClose }) {
   const { addToCart } = useCart();
   const { requireLogin } = useUser();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [quantity, setQuantity] = useState(1);
   const [selectedSize, setSelectedSize] = useState('');
@@ -42,11 +46,12 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
 
   if (!isOpen || !product) return null;
 
-  const gallery = product.gallery && product.gallery.length > 0
+  const gallery = (product.gallery && product.gallery.length > 0
     ? product.gallery
-    : [product.image_url || product.image].filter(Boolean);
+    : [product.image_url || product.image]
+  ).map(resolveImgSrc).filter(Boolean);
 
-  const currentImage = gallery[activeImageIndex] || product.image_url || product.image;
+  const currentImage = gallery[activeImageIndex] || resolveImgSrc(product.image_url || product.image);
   
   const rawProductOldPrice = product.oldPrice !== undefined && product.oldPrice !== null && product.oldPrice !== ''
     ? parseFloat(product.oldPrice)
@@ -94,26 +99,14 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
     };
     onClose();
     requireLogin(() => {
-      navigate('/checkout', {
-        state: {
-          product: productPayload,
-          quantity
-        }
-      });
+      setCheckoutState({ product: productPayload, quantity });
+      router.push('/checkout');
     });
   };
 
   const handleGoToDetails = () => {
     onClose();
-    navigate(`/product-view/${product.id}`, { 
-      state: { 
-        product: {
-          ...product,
-          selectedSize,
-          selectedColor
-        } 
-      } 
-    });
+    router.push(`/product-view/${product.id}`);
   };
 
   return (

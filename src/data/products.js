@@ -1106,9 +1106,9 @@ export const products = [
     },
     {
         id: "77",
-        title: "Loundry Pods / Cloth Stain Removing Pods",
+        title: "Laundry Pods / Cloth Stain Removing Pods (Deep Clean Pack)",
         category: "Home Utilities",
-        content: "Loundry Pods / Cloth Stain Removing Pods",
+        content: "Concentrated laundry pods and cloth stain removing capsules with fresh fragrance",
         oldPrice: "199",
         offer: "10%",
         offerPrice: "179",
@@ -1118,9 +1118,9 @@ export const products = [
         isReturnable: true,
         deliveryPolicy: "Free Delivery in Kerala",
         highlights: [
-            "Loundry Pods / Cloth Stain Removing Pods / Fabric Softener Capsule / Fragrance Detergent Pods For Washing Machine/ 5 in 1 Loundry Pods"
+            "5 in 1 Laundry Pods / Cloth Stain Removing Pods / Fabric Softener Capsule / Fragrance Detergent Pods for Washing Machine"
         ],
-        description: "Loundry Pods / Cloth Stain Removing Pods / Fabric Softener Capsule / Fragrance Detergent Pods For Washing Machine/ 5 in 1 Loundry Pods"
+        description: "5 in 1 Laundry Pods for deep cleaning and tough cloth stain removal. These easy-dissolve washing machine detergent capsules combine stain remover, fabric softener, and long-lasting fresh fragrance in every wash."
     },
     {
         id: "78",

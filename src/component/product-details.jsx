@@ -1,11 +1,16 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
-import { useParams, useLocation, useNavigate, Link } from 'react-router-dom';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
 import { ShoppingBag, ArrowRight, Truck, RotateCcw, ShieldCheck, Minus, Plus, Heart, Share2, Check, Sparkles } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
 import { useUser } from '../context/UserContext';
 import ImageLoader from './image-loader';
 import { showSuccess } from '../utils/swalUtils';
+import { setCheckoutState } from '@/lib/navState';
+import { resolveImgSrc, slugifyCategory } from '@/lib/seo';
 import { 
   getColorHex, 
   getSizeLabel, 
@@ -18,25 +23,30 @@ import {
 import { Fancybox as NativeFancybox } from "@fancyapps/ui";
 import "@fancyapps/ui/dist/fancybox/fancybox.css";
 
-export default function ProductDetails() {
-  const { id } = useParams();
-  const location = useLocation();
-  const navigate = useNavigate();
+export default function ProductDetails({ initialProduct = null }) {
+  const params = useParams();
+  const id = params?.id || initialProduct?.id;
+  const router = useRouter();
   const { products, getProductById } = useProducts();
-  const [product, setProduct] = useState(null);
+  const [product, setProduct] = useState(initialProduct);
   const [activeImage, setActiveImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [selectedSize, setSelectedSize] = useState('');
-  const [selectedColor, setSelectedColor] = useState('');
+  const [selectedSize, setSelectedSize] = useState(() => {
+    if (!initialProduct) return '';
+    return initialProduct.selectedSize || getInitialVariants(initialProduct).initialSize;
+  });
+  const [selectedColor, setSelectedColor] = useState(() => {
+    if (!initialProduct) return '';
+    return initialProduct.selectedColor || getInitialVariants(initialProduct).initialColor;
+  });
   const [isAdded, setIsAdded] = useState(false);
 
   const { addToCart, toggleLike, isLiked } = useCart();
   const { requireLogin } = useUser();
 
   useEffect(() => {
-    const passedProduct = location.state?.product;
     const globalProduct = getProductById(id);
-    const targetProduct = passedProduct || globalProduct;
+    const targetProduct = initialProduct || globalProduct;
 
     if (targetProduct) {
       setProduct(targetProduct);
@@ -46,8 +56,7 @@ export default function ProductDetails() {
     }
     setActiveImage(0);
     setQuantity(1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [id, location.state, products, getProductById]);
+  }, [id, initialProduct, products, getProductById]);
 
   useEffect(() => {
     NativeFancybox.bind("[data-fancybox]", {
@@ -68,11 +77,12 @@ export default function ProductDetails() {
     );
   }
 
-  const gallery = product.gallery && product.gallery.length > 0 
+  const gallery = (product.gallery && product.gallery.length > 0 
     ? product.gallery 
-    : [product.image_url || product.image].filter(Boolean);
+    : [product.image_url || product.image]
+  ).map(resolveImgSrc).filter(Boolean);
 
-  const currentImage = gallery[activeImage] || product.image_url || product.image;
+  const currentImage = gallery[activeImage] || resolveImgSrc(product.image_url || product.image);
   const price = parseFloat(product.offerPrice !== undefined && product.offerPrice !== null && product.offerPrice !== '' ? product.offerPrice : (product.price || 0));
   const rawProductOldPrice = product.oldPrice !== undefined && product.oldPrice !== null && product.oldPrice !== ''
     ? parseFloat(product.oldPrice)
@@ -117,12 +127,8 @@ export default function ProductDetails() {
       selectedColor
     };
     requireLogin(() => {
-      navigate('/checkout', {
-        state: {
-          product: productPayload,
-          quantity
-        }
-      });
+      setCheckoutState({ product: productPayload, quantity });
+      router.push('/checkout');
     });
   };
 
@@ -147,12 +153,12 @@ export default function ProductDetails() {
       <div className="container mx-auto px-6 sm:px-8 lg:px-16 max-w-7xl">
         
         {/* Breadcrumb Navigation */}
-        <nav className="flex items-center gap-2 text-xs text-gray-400 mb-8 overflow-x-auto whitespace-nowrap">
-          <Link to="/" className="hover:text-black transition-colors">Home</Link>
+        <nav className="flex items-center gap-2 text-xs text-gray-400 mb-8 overflow-x-auto whitespace-nowrap" aria-label="Breadcrumb">
+          <Link href="/" className="hover:text-black transition-colors">Home</Link>
           <span>/</span>
-          <Link to="/product" className="hover:text-black transition-colors">Products</Link>
+          <Link href="/product" className="hover:text-black transition-colors">Products</Link>
           <span>/</span>
-          <Link to={`/product?category=${encodeURIComponent(category)}`} className="hover:text-black transition-colors">
+          <Link href={`/category/${slugifyCategory(category)}`} className="hover:text-black transition-colors">
             {category}
           </Link>
           <span>/</span>

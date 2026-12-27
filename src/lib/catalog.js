@@ -1,0 +1,247 @@
+import { products as localRawProducts } from '@/data/products';
+import {
+  API_BASE_URL,
+  TEST_PRODUCT_NAMES,
+  TEST_CATEGORIES,
+  resolveImgSrc,
+  sanitizeProductText,
+  normalizeCategory,
+  slugifyCategory,
+} from './seo';
+
+const cleanStr = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+export function normalizeProduct(p, fallbackIdx = 0) {
+  if (!p) return null;
+  const rawGallery = Array.isArray(p.gallery) ? p.gallery.map(resolveImgSrc).filter(Boolean) : [];
+  const rawImg = resolveImgSrc(p.image_url) || resolveImgSrc(p.image) || rawGallery[0] || '';
+  const gallery = rawGallery.length > 0 ? rawGallery : rawImg ? [rawImg] : [];
+
+  const basePrice = parseFloat(p.offerPrice ?? p.price ?? 0) || 0;
+  const rawOld =
+    p.oldPrice !== undefined && p.oldPrice !== null && p.oldPrice !== ''
+      ? parseFloat(p.oldPrice)
+      : p.old_price !== undefined && p.old_price !== null && p.old_price !== ''
+      ? parseFloat(p.old_price)
+      : null;
+
+  const discountNum = parseFloat(p.discount || 0) || 0;
+  const oldPrice =
+    rawOld !== null && !Number.isNaN(rawOld) && rawOld > 0
+      ? rawOld
+      : discountNum > 0 && discountNum < 100
+      ? Math.round((basePrice * 100) / (100 - discountNum))
+      : basePrice > 0
+      ? Math.round(basePrice * 1.2)
+      : null;
+
+  const name = sanitizeProductText(p.name || p.title || 'Product');
+  const description = sanitizeProductText(p.description || p.content || '');
+  const content = sanitizeProductText(p.content || '');
+  const category = normalizeCategory(p.category);
+
+  const normalizedVariants = (Array.isArray(p.variants) ? p.variants : []).map((v) => {
+    const vP = parseFloat(v?.price ?? v?.offerPrice);
+    const vOld = parseFloat(v?.oldPrice ?? v?.old_price);
+    return {
+      ...v,
+      price: !Number.isNaN(vP) && vP > 0 ? vP : basePrice,
+      offerPrice: !Number.isNaN(vP) && vP > 0 ? vP : basePrice,
+      oldPrice: !Number.isNaN(vOld) && vOld > 0 ? vOld : oldPrice,
+      old_price: !Number.isNaN(vOld) && vOld > 0 ? vOld : oldPrice,
+    };
+  });
+
+  return {
+    ...p,
+    id: p.id != null ? String(p.id) : String(fallbackIdx + 1),
+    name,
+    title: name,
+    description,
+    content,
+    category,
+    categorySlug: slugifyCategory(category),
+    price: basePrice,
+    offerPrice: basePrice,
+    oldPrice,
+    old_price: oldPrice,
+    discount: discountNum,
+    stock: Number(p.stock ?? p.count ?? 10),
+    image: rawImg,
+    image_url: rawImg,
+    gallery,
+    freeShipping: p.freeShipping !== false,
+    sizes: Array.isArray(p.sizes) ? p.sizes : [],
+    colors: Array.isArray(p.colors) ? p.colors : [],
+    variants: normalizedVariants,
+    highlights: Array.isArray(p.highlights) ? p.highlights.map(sanitizeProductText) : [],
+    created_at: p.created_at || null,
+  };
+}
+
+export function isRealPublicProduct(p) {
+  if (!p) return false;
+  if (p.isActive === false) return false;
+  const nameLower = (p.name || p.title || '').trim().toLowerCase();
+  const catLower = (p.category || '').trim().toLowerCase();
+  if (!nameLower || TEST_PRODUCT_NAMES.has(nameLower) || TEST_CATEGORIES.has(catLower)) return false;
+  return true;
+}
+
+const normalizedLocalProducts = localRawProducts
+  .map((p, idx) => normalizeProduct(p, idx))
+  .filter(isRealPublicProduct);
+
+function sortNewestFirst(list) {
+  return [...list].sort((a, b) => {
+    const dateA = a.created_at ? new Date(a.created_at).getTime() : 0;
+    const dateB = b.created_at ? new Date(b.created_at).getTime() : 0;
+    if (dateB !== dateA) return dateB - dateA;
+    return (parseInt(b.id, 10) || 0) - (parseInt(a.id, 10) || 0);
+  });
+}
+
+export function getLocalCatalog() {
+  return sortNewestFirst(normalizedLocalProducts);
+}
+
+function mergeRemoteWithLocal(remoteProducts) {
+  const enriched = remoteProducts.filter(isRealPublicProduct).map((fp) => {
+    const fpClean = cleanStr(fp.name || fp.title);
+    const matched = normalizedLocalProducts.find(
+      (ip) => cleanStr(ip.title || ip.name) === fpClean
+    );
+
+    const isExternalUpload =
+      typeof fp.image_url === 'string' &&
+      (fp.image_url.startsWith('http://') ||
+        fp.image_url.startsWith('https://') ||
+        fp.image_url.startsWith('data:'));
+
+    const localImage = matched?.gallery?.[0] || matched?.image || '';
+    const localGallery = matched?.gallery?.length > 0 ? matched.gallery : localImage ? [localImage] : [];
+    const resolvedImage = isExternalUpload ? fp.image_url : localImage || fp.image_url || '';
+    const resolvedGallery =
+      localGallery.length > 0
+        ? localGallery
+        : Array.isArray(fp.gallery) && fp.gallery.length > 0
+        ? fp.gallery
+        : resolvedImage
+        ? [resolvedImage]
+        : [];
+
+    const merged = {
+      ...matched,
+      ...fp,
+      name: sanitizeProductText(fp.name || fp.title || matched?.name || 'Product'),
+      description: sanitizeProductText(fp.description || matched?.description || ''),
+      category: normalizeCategory(fp.category || matched?.category),
+      image_url: resolvedImage,
+      image: resolvedImage,
+      gallery: resolvedGallery,
+      sizes: Array.isArray(fp.sizes) && fp.sizes.length > 0 ? fp.sizes : matched?.sizes || [],
+      colors: Array.isArray(fp.colors) && fp.colors.length > 0 ? fp.colors : matched?.colors || [],
+      variants:
+        Array.isArray(fp.variants) && fp.variants.length > 0
+          ? fp.variants
+          : matched?.variants || [],
+      freeShipping:
+        fp.freeShipping !== undefined ? fp.freeShipping : matched?.freeShipping !== false,
+    };
+
+    return normalizeProduct(merged);
+  });
+
+  const seenNames = new Set(enriched.map((p) => cleanStr(p.name)));
+  const missingLocal = normalizedLocalProducts.filter((ip) => !seenNames.has(cleanStr(ip.name)));
+
+  return sortNewestFirst([...enriched, ...missingLocal]);
+}
+
+/**
+ * Fetch the full public product catalog on the server with fast timeout + ISR cache.
+ * Falls back immediately to the curated local catalog if Render is cold-starting/offline.
+ */
+export async function getServerCatalog() {
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(`${API_BASE_URL}/products`, {
+      signal: controller.signal,
+      next: { revalidate: 300 },
+      headers: { Accept: 'application/json' },
+    });
+    clearTimeout(timeout);
+
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        return mergeRemoteWithLocal(data);
+      }
+    }
+  } catch {
+    // Render cold start or offline build: fall back gracefully to local catalog
+  }
+  return getLocalCatalog();
+}
+
+/**
+ * Fetch a single product by ID for SSR product detail pages & generateMetadata.
+ * Returns null if the product truly does not exist (so Next.js returns real HTTP 404).
+ */
+export async function getServerProductById(id) {
+  if (!id) return null;
+  const idStr = String(id).trim();
+  if (!idStr) return null;
+
+  const catalog = await getServerCatalog();
+  const foundInCatalog = catalog.find((p) => String(p.id) === idStr);
+  if (foundInCatalog) return foundInCatalog;
+
+  // Direct backend lookup in case a brand-new product was just added
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    const res = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(idStr)}`, {
+      signal: controller.signal,
+      next: { revalidate: 300 },
+      headers: { Accept: 'application/json' },
+    });
+    clearTimeout(timeout);
+
+    if (res.ok) {
+      const remote = await res.json();
+      if (remote && remote.id != null) {
+        const merged = mergeRemoteWithLocal([remote]);
+        const exact = merged.find((p) => String(p.id) === idStr);
+        if (exact && isRealPublicProduct(exact)) return exact;
+      }
+    }
+  } catch {
+    // Ignore network timeout and fall through to null (real 404)
+  }
+
+  return null;
+}
+
+/**
+ * Return unique categories with slugs, counts, and representative images.
+ */
+export function getCategoriesFromProducts(products) {
+  const map = new Map();
+  for (const p of products) {
+    const cat = normalizeCategory(p.category);
+    const slug = slugifyCategory(cat);
+    if (!slug) continue;
+    if (!map.has(slug)) {
+      map.set(slug, {
+        name: cat,
+        slug,
+        count: 0,
+        image: p.image_url || p.image || p.gallery?.[0] || '',
+      });
+    }
+    map.get(slug).count += 1;
+  }
+  return Array.from(map.values()).sort((a, b) => b.count - a.count);
+}

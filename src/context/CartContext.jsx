@@ -1,3 +1,5 @@
+'use client';
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { cartAPI } from '../utils/api';
 import { useUser } from './UserContext';
@@ -8,34 +10,33 @@ const CartContext = createContext();
 const RECENT_ORDERS_KEY = 'eacyclic_recent_orders';
 
 export const CartProvider = ({ children }) => {
-  const [cart, setCart] = useState(() => {
+  const [cart, setCart] = useState([]);
+  const [likes, setLikes] = useState([]);
+  const [recentOrders, setRecentOrders] = useState([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  // Hydrate persisted cart, wishlist & recent orders safely on client mount
+  useEffect(() => {
     try {
       const savedCart = localStorage.getItem('cart');
-      return savedCart ? JSON.parse(savedCart) : [];
+      if (savedCart) setCart(JSON.parse(savedCart));
     } catch (e) {
       console.error('Failed to load cart from localStorage:', e);
-      return [];
     }
-  });
-
-  const [likes, setLikes] = useState(() => {
     try {
       const savedLikes = localStorage.getItem('likes');
-      return savedLikes ? JSON.parse(savedLikes) : [];
+      if (savedLikes) setLikes(JSON.parse(savedLikes));
     } catch (e) {
       console.error('Failed to load likes from localStorage:', e);
-      return [];
     }
-  });
-
-  const [recentOrders, setRecentOrders] = useState(() => {
     try {
-      const saved = localStorage.getItem(RECENT_ORDERS_KEY);
-      return saved ? JSON.parse(saved) : [];
+      const savedOrders = localStorage.getItem(RECENT_ORDERS_KEY);
+      if (savedOrders) setRecentOrders(JSON.parse(savedOrders));
     } catch {
-      return [];
+      // ignore
     }
-  });
+    setHydrated(true);
+  }, []);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -74,20 +75,31 @@ export const CartProvider = ({ children }) => {
   }, [isAuthenticated]);
 
   useEffect(() => {
-    localStorage.setItem('cart', JSON.stringify(cart));
-  }, [cart]);
+    if (!hydrated) return;
+    try {
+      localStorage.setItem('cart', JSON.stringify(cart));
+    } catch {
+      // ignore
+    }
+  }, [cart, hydrated]);
 
   useEffect(() => {
-    localStorage.setItem('likes', JSON.stringify(likes));
-  }, [likes]);
+    if (!hydrated) return;
+    try {
+      localStorage.setItem('likes', JSON.stringify(likes));
+    } catch {
+      // ignore
+    }
+  }, [likes, hydrated]);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(RECENT_ORDERS_KEY, JSON.stringify(recentOrders.slice(0, 10)));
     } catch (e) {
       console.warn('Could not persist recent orders:', e);
     }
-  }, [recentOrders]);
+  }, [recentOrders, hydrated]);
 
   // Save a placed order locally for instant "Buy It Again" UX across sessions
   const recordLocalOrder = (order) => {

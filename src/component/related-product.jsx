@@ -1,16 +1,21 @@
+'use client';
+
 import React, { useState } from 'react';
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import { Link, useParams } from 'react-router-dom';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { useProducts } from '../context/ProductContext';
 import ProductSkeleton from './product-skeleton';
 import QuickViewModal from './QuickViewModal';
 import ProductCard from './ProductCard';
 
-export default function RelatedProduct() {
-  const { id } = useParams();
-  const { products, loading } = useProducts();
+export default function RelatedProduct({ currentProductId = null, initialProducts = null }) {
+  const params = useParams();
+  const id = currentProductId || params?.id;
+  const { products: contextProducts, loading } = useProducts();
+  const products = contextProducts.length > 0 ? contextProducts : (initialProducts || []);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -64,7 +69,7 @@ export default function RelatedProduct() {
           </div>
 
           <Link
-            to="/product"
+            href="/product"
             className="text-xs sm:text-sm font-semibold text-gray-700 hover:text-[#134e35] flex items-center gap-1 transition-colors group"
           >
             <span>View all</span>

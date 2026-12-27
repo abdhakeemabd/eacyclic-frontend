@@ -1,12 +1,15 @@
+'use client';
+
 import React, { useState, useRef, useEffect } from 'react';
 import { MessageSquare, X, RotateCcw, ArrowUp, ShoppingBag, Check } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
-import { Link, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import ImageLoader from './image-loader';
 
 export default function AskCyWidget() {
-  const { pathname } = useLocation();
+  const pathname = usePathname() || '/';
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState('');
@@ -245,8 +248,7 @@ export default function AskCyWidget() {
                           className="bg-white border border-gray-200/90 rounded-xl p-2.5 flex items-center justify-between gap-3 shadow-2xs hover:border-gray-300 transition-colors"
                         >
                           <Link
-                            to={`/product-view/${p.id}`}
-                            state={{ product: p }}
+                            href={`/product-view/${p.id}`}
                             onClick={() => setIsOpen(false)}
                             className="w-12 h-12 rounded-lg bg-gray-50 overflow-hidden shrink-0 flex items-center justify-center border border-gray-100"
                           >
@@ -262,8 +264,7 @@ export default function AskCyWidget() {
                               {p.category || 'Store'}
                             </p>
                             <Link
-                              to={`/product-view/${p.id}`}
-                              state={{ product: p }}
+                              href={`/product-view/${p.id}`}
                               onClick={() => setIsOpen(false)}
                               className="text-xs font-bold text-gray-900 truncate block hover:text-[#134e35]"
                             >

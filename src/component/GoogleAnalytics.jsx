@@ -1,18 +1,21 @@
-import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+'use client';
 
-const GoogleAnalytics = () => {
-  const location = useLocation();
+import { useEffect } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+
+export default function GoogleAnalytics() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.gtag) {
+    if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+      const qs = searchParams?.toString();
+      const pagePath = qs ? `${pathname}?${qs}` : pathname;
       window.gtag('config', 'G-EFZHJ13ZYG', {
-        page_path: location.pathname + location.search,
+        page_path: pagePath,
       });
     }
-  }, [location]);
+  }, [pathname, searchParams]);
 
   return null;
-};
-
-export default GoogleAnalytics;
+}

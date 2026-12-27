@@ -1,6 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+'use client';
 
-const ImageLoader = ({ src, alt, className = '', imgClassName = '', wrapperClassName = '', aspectRatio = 'aspect-[4/3]', priority = false, ...props }) => {
+import React, { useState, useEffect, useRef } from 'react';
+import { resolveImgSrc } from '@/lib/seo';
+
+const ImageLoader = ({ src: rawSrc, alt, className = '', imgClassName = '', wrapperClassName = '', aspectRatio = 'aspect-[4/3]', priority = false, ...props }) => {
+  const src = resolveImgSrc(rawSrc);
   const imgRef = useRef(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState(false);

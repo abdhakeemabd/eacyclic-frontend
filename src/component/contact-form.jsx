@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { IoCallSharp } from "react-icons/io5";
 import { IoIosMail } from "react-icons/io";

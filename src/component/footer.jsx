@@ -1,7 +1,8 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { FaInstagram } from 'react-icons/fa';
 import Logo from '../assets/images/logo/logo.png';
+import { resolveImgSrc } from '@/lib/seo';
 
 export default function Footer() {
   return (
@@ -28,8 +29,8 @@ export default function Footer() {
             
             {/* Left Brand Column */}
             <div className="md:col-span-6 space-y-4">
-              <Link to="/" className="inline-block" aria-label="Eacyclic">
-                <img src={Logo} alt="Eacyclic" className="h-7 sm:h-9 object-contain max-w-[140px]" />
+              <Link href="/" className="inline-block" aria-label="Eacyclic">
+                <img src={resolveImgSrc(Logo)} alt="Eacyclic" className="h-7 sm:h-9 object-contain max-w-[140px]" />
               </Link>
               <div className="text-xs sm:text-sm text-gray-500 max-w-sm leading-relaxed">
                 <p className="font-medium text-gray-700">Eacyclic — Thoughtfully chosen. Easily delivered.</p>
@@ -56,32 +57,47 @@ export default function Footer() {
               </h4>
               <ul className="space-y-2 text-xs sm:text-sm text-gray-600">
                 <li>
-                  <Link to="/product" className="hover:text-[#134e35] transition-colors">
+                  <Link href="/product" className="hover:text-[#134e35] transition-colors">
                     All products
                   </Link>
                 </li>
                 <li>
-                  <Link to="/product?category=Home%20Decor" className="hover:text-[#134e35] transition-colors">
+                  <Link href="/category/home-decor" className="hover:text-[#134e35] transition-colors">
                     Home decor
                   </Link>
                 </li>
                 <li>
-                  <Link to="/product?category=Home%20Utilities" className="hover:text-[#134e35] transition-colors">
+                  <Link href="/category/home-utilities" className="hover:text-[#134e35] transition-colors">
                     Home utilities
                   </Link>
                 </li>
                 <li>
-                  <Link to="/#about" className="hover:text-[#134e35] transition-colors">
+                  <Link href="/category/home-appliances" className="hover:text-[#134e35] transition-colors">
+                    Home appliances
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/category/furniture" className="hover:text-[#134e35] transition-colors">
+                    Furniture
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/category/kids-and-toys" className="hover:text-[#134e35] transition-colors">
+                    Kids &amp; Toys
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/about" className="hover:text-[#134e35] transition-colors">
                     About Eacyclic
                   </Link>
                 </li>
                 <li>
-                  <Link to="/#faq" className="hover:text-[#134e35] transition-colors">
+                  <Link href="/faq" className="hover:text-[#134e35] transition-colors">
                     Help &amp; FAQ
                   </Link>
                 </li>
                 <li>
-                  <Link to="/profile?tab=orders" className="hover:text-[#134e35] transition-colors">
+                  <Link href="/profile?tab=orders" className="hover:text-[#134e35] transition-colors">
                     Your orders
                   </Link>
                 </li>
@@ -95,7 +111,7 @@ export default function Footer() {
               </h4>
               <ul className="space-y-2 text-xs sm:text-sm text-gray-600">
                 <li>
-                  <Link to="/contact" className="hover:text-[#134e35] transition-colors">
+                  <Link href="/contact" className="hover:text-[#134e35] transition-colors">
                     Contact us
                   </Link>
                 </li>
