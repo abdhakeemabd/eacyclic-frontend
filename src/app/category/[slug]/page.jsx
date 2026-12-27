@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Products from '@/component/products';
@@ -12,7 +12,7 @@ import {
   buildItemListJsonLd,
 } from '@/lib/seo';
 
-export const revalidate = 300;
+export const revalidate = 1800;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
@@ -121,9 +121,7 @@ export default async function CategoryPage({ params }) {
         </div>
       </section>
 
-      <Suspense fallback={<div className="min-h-[60vh] bg-white" />}>
-        <Products initialCategory={category.name} />
-      </Suspense>
+      <Products initialCategory={category.name} initialProducts={products} />
     </main>
   );
 }

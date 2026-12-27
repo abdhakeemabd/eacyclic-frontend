@@ -201,10 +201,17 @@ function mergeRemoteWithLocal(remoteProducts) {
         ? [resolvedImage]
         : [];
 
+    const isGenericLaundryTitle =
+      cleanStr(fp.name || fp.title) === 'laundrypodsclothstainremovingpods';
+    const resolvedName =
+      isGenericLaundryTitle && matched?.name
+        ? matched.name
+        : sanitizeProductText(fp.name || fp.title || matched?.name || 'Product');
+
     const merged = {
       ...matched,
       ...fp,
-      name: sanitizeProductText(fp.name || fp.title || matched?.name || 'Product'),
+      name: resolvedName,
       description: sanitizeProductText(fp.description || matched?.description || ''),
       category: normalizeCategory(fp.category || matched?.category),
       image_url: resolvedImage,
@@ -228,53 +235,104 @@ function mergeRemoteWithLocal(remoteProducts) {
   return sortNewestFirst([...enriched, ...missingLocal]);
 }
 
+// Module-level in-memory SWR cache + single-flight request deduplication
+// Prevents thundering-herd calls to Django under concurrent traffic and keeps
+// SSR responses sub-100ms on small/free hosting plans.
+const CACHE_FRESH_MS = 10 * 60 * 1000; // 10 min fresh
+const CACHE_STALE_MS = 60 * 60 * 1000; // 60 min stale-while-revalidate
+let cachedCatalog = null;
+let cacheTimestamp = 0;
+let inFlightCatalogPromise = null;
+const productMissCache = new Map(); // id -> { value, ts }
+const MISS_TTL_MS = 5 * 60 * 1000;
+
+async function fetchRemoteCatalogOnce() {
+  if (inFlightCatalogPromise) return inFlightCatalogPromise;
+
+  inFlightCatalogPromise = (async () => {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 2500);
+      const res = await fetch(`${API_BASE_URL}/products`, {
+        signal: controller.signal,
+        next: { revalidate: 1800 },
+        headers: { Accept: 'application/json' },
+      });
+      clearTimeout(timeout);
+
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          const merged = mergeRemoteWithLocal(data);
+          cachedCatalog = merged;
+          cacheTimestamp = Date.now();
+          return merged;
+        }
+      }
+    } catch {
+      // Backend cold start or timeout: keep existing cache or fall back to local catalog
+    } finally {
+      inFlightCatalogPromise = null;
+    }
+
+    if (cachedCatalog && cachedCatalog.length > 0) {
+      return cachedCatalog;
+    }
+    const local = getLocalCatalog();
+    cachedCatalog = local;
+    cacheTimestamp = Date.now() - CACHE_FRESH_MS + 60 * 1000; // retry live API in ~60s
+    return local;
+  })();
+
+  return inFlightCatalogPromise;
+}
+
 /**
- * Fetch the full public product catalog on the server with fast timeout + ISR cache.
- * Falls back immediately to the curated local catalog if Render is cold-starting/offline.
+ * Fetch the full public product catalog on the server with in-memory SWR cache
+ * and single-flight coalescing (instant <1ms reads under traffic spikes).
  */
 export async function getServerCatalog() {
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch(`${API_BASE_URL}/products`, {
-      signal: controller.signal,
-      next: { revalidate: 300 },
-      headers: { Accept: 'application/json' },
-    });
-    clearTimeout(timeout);
+  const now = Date.now();
+  const age = now - cacheTimestamp;
 
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        return mergeRemoteWithLocal(data);
-      }
-    }
-  } catch {
-    // Render cold start or offline build: fall back gracefully to local catalog
+  if (cachedCatalog && age < CACHE_FRESH_MS) {
+    return cachedCatalog;
   }
-  return getLocalCatalog();
+
+  if (cachedCatalog && age < CACHE_STALE_MS) {
+    // Serve stale immediately; refresh in background (single-flight)
+    void fetchRemoteCatalogOnce();
+    return cachedCatalog;
+  }
+
+  return fetchRemoteCatalogOnce();
 }
 
 /**
  * Fetch a single product by ID for SSR product detail pages & generateMetadata.
- * Returns null if the product truly does not exist (so Next.js returns real HTTP 404).
+ * Uses the cached catalog first so pages do NOT trigger duplicate API requests.
  */
-export async function getServerProductById(id) {
+export async function getServerProductById(id, preloadedCatalog = null) {
   if (!id) return null;
   const idStr = String(id).trim();
   if (!idStr) return null;
 
-  const catalog = await getServerCatalog();
+  const catalog = preloadedCatalog || (await getServerCatalog());
   const foundInCatalog = catalog.find((p) => String(p.id) === idStr);
   if (foundInCatalog) return foundInCatalog;
 
-  // Direct backend lookup in case a brand-new product was just added
+  const missed = productMissCache.get(idStr);
+  if (missed && Date.now() - missed.ts < MISS_TTL_MS) {
+    return missed.value;
+  }
+
+  // Direct backend lookup only if a brand-new product is missing from the cached catalog
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3000);
+    const timeout = setTimeout(() => controller.abort(), 2500);
     const res = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(idStr)}`, {
       signal: controller.signal,
-      next: { revalidate: 300 },
+      next: { revalidate: 1800 },
       headers: { Accept: 'application/json' },
     });
     clearTimeout(timeout);
@@ -284,13 +342,17 @@ export async function getServerProductById(id) {
       if (remote && remote.id != null) {
         const merged = mergeRemoteWithLocal([remote]);
         const exact = merged.find((p) => String(p.id) === idStr);
-        if (exact && isRealPublicProduct(exact)) return exact;
+        if (exact && isRealPublicProduct(exact)) {
+          productMissCache.set(idStr, { value: exact, ts: Date.now() });
+          return exact;
+        }
       }
     }
   } catch {
     // Ignore network timeout and fall through to null (real 404)
   }
 
+  productMissCache.set(idStr, { value: null, ts: Date.now() });
   return null;
 }
 

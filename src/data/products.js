@@ -1124,7 +1124,7 @@ export const products = [
     },
     {
         id: "78",
-        title: "Laundry Pods / Cloth Stain Removing Pods",
+        title: "Laundry Pods / Cloth Stain Removing Pods (5-in-1 Compact Pack)",
         category: "Home Utilities",
         content: "5 in 1 Laundry Pods for effective stain removal and fresh fragrance",
         oldPrice: "120",
