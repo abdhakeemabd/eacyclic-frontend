@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import ProductBanner from '@/component/product-banner';
@@ -13,7 +13,7 @@ import {
   buildItemListJsonLd,
 } from '@/lib/seo';
 
-export const revalidate = 300;
+export const revalidate = 1800;
 
 export async function generateMetadata({ searchParams }) {
   const sp = (await searchParams) || {};
@@ -103,9 +103,7 @@ export default async function ProductsPage({ searchParams }) {
         </ul>
       </nav>
 
-      <Suspense fallback={<div className="min-h-[60vh] bg-white" />}>
-        <Products initialSearch={searchParam} />
-      </Suspense>
+      <Products initialSearch={searchParam} initialProducts={products} />
     </main>
   );
 }

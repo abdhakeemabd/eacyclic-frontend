@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Search, X, Truck, SlidersHorizontal } from 'lucide-react';
-import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useProducts } from '../context/ProductContext';
 import ProductSkeleton from './product-skeleton';
@@ -10,7 +9,7 @@ import QuickViewModal from './QuickViewModal';
 import ProductCard from './ProductCard';
 import { normalizeCategory, slugifyCategory } from '@/lib/seo';
 
-export default function Products({ initialCategory = null, initialSearch = '' }) {
+export default function Products({ initialCategory = null, initialSearch = '', initialProducts = null }) {
   const [activeTab, setActiveTab] = useState(initialCategory ? normalizeCategory(initialCategory) : 'All');
   const [searchTerm, setSearchTerm] = useState(initialSearch || '');
   const [sortBy, setSortBy] = useState('featured');
@@ -19,9 +18,9 @@ export default function Products({ initialCategory = null, initialSearch = '' })
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { products, loading } = useProducts();
+  const { products: contextProducts, loading } = useProducts();
+  const products = contextProducts && contextProducts.length > 0 ? contextProducts : (initialProducts || []);
 
-  const searchParams = useSearchParams();
   const observer = useRef();
 
   const categories = useMemo(() => {
@@ -64,12 +63,16 @@ export default function Products({ initialCategory = null, initialSearch = '' })
     return base;
   }, [products, searchTerm, activeTab, freeOnly, sortBy]);
 
+  // Read client query params after hydration without triggering Next.js Suspense bailout
+  // (keeps all product links & cards present in initial raw HTML for SEO)
   useEffect(() => {
-    const search = searchParams?.get('search');
-    const category = searchParams?.get('category');
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const search = params.get('search');
+    const category = params.get('category');
     if (search !== null && search !== undefined) setSearchTerm(search);
     if (category) setActiveTab(normalizeCategory(category));
-  }, [searchParams]);
+  }, []);
 
   const lastProductElementRef = useCallback((node) => {
     if (observer.current) observer.current.disconnect();

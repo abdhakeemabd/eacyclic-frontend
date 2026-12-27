@@ -13,7 +13,7 @@ import {
   buildBreadcrumbJsonLd,
 } from '@/lib/seo';
 
-export const revalidate = 300;
+export const revalidate = 1800;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
@@ -84,13 +84,12 @@ export async function generateMetadata({ params }) {
 
 export default async function ProductViewPage({ params }) {
   const { id } = await params;
-  const product = await getServerProductById(id);
+  const allProducts = await getServerCatalog();
+  const product = await getServerProductById(id, allProducts);
 
   if (!product) {
     notFound();
   }
-
-  const allProducts = await getServerCatalog();
   const productSchema = buildProductJsonLd(product);
   const breadcrumbSchema = buildBreadcrumbJsonLd([
     { name: 'Home', path: '/' },

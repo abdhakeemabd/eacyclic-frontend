@@ -2,12 +2,16 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { productsAPI } from '../utils/api';
-import { getLocalCatalog, normalizeProduct, isRealPublicProduct } from '@/lib/catalog';
+import {
+  getLocalCatalog,
+  normalizeProduct,
+  isRealPublicProduct,
+  matchLocalProduct,
+  isUsableImageUrl,
+} from '@/lib/catalog';
 import { normalizeCategory, sanitizeProductText } from '@/lib/seo';
 
 const ProductContext = createContext();
-
-const cleanStr = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 const getSortedProducts = (productList) => {
   return [...productList].sort((a, b) => {
@@ -29,9 +33,10 @@ export const ProductProvider = ({ children, initialProducts = null }) => {
 
   const mergeProductsWithLocalAssets = (fetchedProducts) => {
     const localList = getLocalCatalog();
-    return fetchedProducts.map((fp) => {
-      const fpClean = cleanStr(fp.name || fp.title);
-      const matched = localList.find((ip) => cleanStr(ip.title || ip.name) === fpClean);
+    const matchedLocalIds = new Set();
+    const enriched = fetchedProducts.map((fp) => {
+      const matched = matchLocalProduct(fp, localList);
+      if (matched) matchedLocalIds.add(String(matched.id));
 
       const localImage = matched?.gallery?.[0] || matched?.image || '';
       const localGallery =
@@ -43,12 +48,16 @@ export const ProductProvider = ({ children, initialProducts = null }) => {
           fp.image_url.startsWith('https://') ||
           fp.image_url.startsWith('data:'));
 
-      const resolvedImage = isExternalUpload ? fp.image_url : localImage || fp.image_url || '';
+      const safeRemoteImg = isUsableImageUrl(fp.image_url) ? fp.image_url : '';
+      const safeRemoteGallery = Array.isArray(fp.gallery)
+        ? fp.gallery.filter(isUsableImageUrl)
+        : [];
+      const resolvedImage = isExternalUpload ? fp.image_url : localImage || safeRemoteImg || '';
       const resolvedGallery =
         localGallery.length > 0
           ? localGallery
-          : Array.isArray(fp.gallery) && fp.gallery.length > 0
-          ? fp.gallery
+          : safeRemoteGallery.length > 0
+          ? safeRemoteGallery
           : resolvedImage
           ? [resolvedImage]
           : [];
@@ -71,6 +80,8 @@ export const ProductProvider = ({ children, initialProducts = null }) => {
             : matched?.variants || [],
       });
     });
+
+    return { enriched, matchedLocalIds };
   };
 
   const fetchProducts = useCallback(async () => {
@@ -85,12 +96,11 @@ export const ProductProvider = ({ children, initialProducts = null }) => {
         const filteredRemote = isAdminRoute
           ? fetchedProducts
           : fetchedProducts.filter(isRealPublicProduct);
-        const enriched = mergeProductsWithLocalAssets(filteredRemote);
+        const { enriched, matchedLocalIds } = mergeProductsWithLocalAssets(filteredRemote);
         const localList = getLocalCatalog();
-        const existingCleanNames = new Set(enriched.map((p) => cleanStr(p.name || p.title)));
         const missingInitial = isAdminRoute
           ? []
-          : localList.filter((ip) => !existingCleanNames.has(cleanStr(ip.title || ip.name)));
+          : localList.filter((ip) => !matchedLocalIds.has(String(ip.id)));
 
         setProducts(getSortedProducts([...enriched, ...missingInitial]));
       } else {

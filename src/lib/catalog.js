@@ -9,12 +9,82 @@ import {
   slugifyCategory,
 } from './seo';
 
-const cleanStr = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const cleanStr = (s) =>
+  sanitizeProductText(s || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+
+const cleanBaseStr = (s) =>
+  sanitizeProductText(s || '')
+    .replace(/\([^)]*\)/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+
+/**
+ * Reject stale Vite dev paths like `/src/assets/...` that cannot load in production.
+ */
+export function isUsableImageUrl(url) {
+  const s = resolveImgSrc(url).trim();
+  if (!s) return false;
+  if (s.startsWith('/src/assets/')) return false;
+  return true;
+}
+
+/**
+ * Match a remote database product to its bundled local asset entry.
+ * Handles typos (e.g. Loundry -> Laundry), parenthetical suffixes
+ * (e.g. "(Deep Clean Pack)" or bed dimensions), and disambiguates duplicate
+ * titles by closest selling price (e.g. Laundry Pods ₹179 vs ₹84).
+ */
+export function matchLocalProduct(fp, localList) {
+  if (!fp || !Array.isArray(localList) || localList.length === 0) return undefined;
+  const fpClean = cleanStr(fp.name || fp.title);
+  const fpBase = cleanBaseStr(fp.name || fp.title);
+  const fpPrice = parseFloat(fp.offerPrice ?? fp.price ?? 0) || 0;
+
+  const pickBest = (candidates) => {
+    if (candidates.length === 0) return undefined;
+    if (candidates.length === 1 || fpPrice <= 0) {
+      return candidates.find((c) => cleanStr(c.title || c.name) === fpClean) || candidates[0];
+    }
+    return [...candidates].sort((a, b) => {
+      const da = Math.abs((parseFloat(a.offerPrice ?? a.price ?? 0) || 0) - fpPrice);
+      const db = Math.abs((parseFloat(b.offerPrice ?? b.price ?? 0) || 0) - fpPrice);
+      if (Math.abs(da - db) > 0.01) return da - db;
+      const aExact = cleanStr(a.title || a.name) === fpClean ? 0 : 1;
+      const bExact = cleanStr(b.title || b.name) === fpClean ? 0 : 1;
+      return aExact - bExact;
+    })[0];
+  };
+
+  // 1. Exact + base title match (disambiguated by closest price, exact title wins ties)
+  const exact = localList.filter((ip) => cleanStr(ip.title || ip.name) === fpClean);
+  const baseMatches =
+    fpBase.length >= 6
+      ? localList.filter((ip) => cleanBaseStr(ip.title || ip.name) === fpBase)
+      : [];
+  const combined = Array.from(new Set([...exact, ...baseMatches]));
+  if (combined.length > 0) return pickBest(combined);
+
+  // 2. Prefix match for slightly truncated/extended titles
+  if (fpBase.length >= 12) {
+    const prefixMatches = localList.filter((ip) => {
+      const ipBase = cleanBaseStr(ip.title || ip.name);
+      return ipBase.length >= 12 && (fpBase.startsWith(ipBase) || ipBase.startsWith(fpBase));
+    });
+    if (prefixMatches.length > 0) return pickBest(prefixMatches);
+  }
+
+  return undefined;
+}
 
 export function normalizeProduct(p, fallbackIdx = 0) {
   if (!p) return null;
-  const rawGallery = Array.isArray(p.gallery) ? p.gallery.map(resolveImgSrc).filter(Boolean) : [];
-  const rawImg = resolveImgSrc(p.image_url) || resolveImgSrc(p.image) || rawGallery[0] || '';
+  const rawGallery = Array.isArray(p.gallery)
+    ? p.gallery.map(resolveImgSrc).filter(isUsableImageUrl)
+    : [];
+  const candidateImg = resolveImgSrc(p.image_url) || resolveImgSrc(p.image);
+  const rawImg = isUsableImageUrl(candidateImg) ? candidateImg : rawGallery[0] || '';
   const gallery = rawGallery.length > 0 ? rawGallery : rawImg ? [rawImg] : [];
 
   const basePrice = parseFloat(p.offerPrice ?? p.price ?? 0) || 0;
@@ -106,11 +176,10 @@ export function getLocalCatalog() {
 }
 
 function mergeRemoteWithLocal(remoteProducts) {
+  const matchedLocalIds = new Set();
   const enriched = remoteProducts.filter(isRealPublicProduct).map((fp) => {
-    const fpClean = cleanStr(fp.name || fp.title);
-    const matched = normalizedLocalProducts.find(
-      (ip) => cleanStr(ip.title || ip.name) === fpClean
-    );
+    const matched = matchLocalProduct(fp, normalizedLocalProducts);
+    if (matched) matchedLocalIds.add(String(matched.id));
 
     const isExternalUpload =
       typeof fp.image_url === 'string' &&
@@ -120,20 +189,29 @@ function mergeRemoteWithLocal(remoteProducts) {
 
     const localImage = matched?.gallery?.[0] || matched?.image || '';
     const localGallery = matched?.gallery?.length > 0 ? matched.gallery : localImage ? [localImage] : [];
-    const resolvedImage = isExternalUpload ? fp.image_url : localImage || fp.image_url || '';
+    const safeRemoteImg = isUsableImageUrl(fp.image_url) ? fp.image_url : '';
+    const safeRemoteGallery = Array.isArray(fp.gallery) ? fp.gallery.filter(isUsableImageUrl) : [];
+    const resolvedImage = isExternalUpload ? fp.image_url : localImage || safeRemoteImg || '';
     const resolvedGallery =
       localGallery.length > 0
         ? localGallery
-        : Array.isArray(fp.gallery) && fp.gallery.length > 0
-        ? fp.gallery
+        : safeRemoteGallery.length > 0
+        ? safeRemoteGallery
         : resolvedImage
         ? [resolvedImage]
         : [];
 
+    const isGenericLaundryTitle =
+      cleanStr(fp.name || fp.title) === 'laundrypodsclothstainremovingpods';
+    const resolvedName =
+      isGenericLaundryTitle && matched?.name
+        ? matched.name
+        : sanitizeProductText(fp.name || fp.title || matched?.name || 'Product');
+
     const merged = {
       ...matched,
       ...fp,
-      name: sanitizeProductText(fp.name || fp.title || matched?.name || 'Product'),
+      name: resolvedName,
       description: sanitizeProductText(fp.description || matched?.description || ''),
       category: normalizeCategory(fp.category || matched?.category),
       image_url: resolvedImage,
@@ -152,59 +230,109 @@ function mergeRemoteWithLocal(remoteProducts) {
     return normalizeProduct(merged);
   });
 
-  const seenNames = new Set(enriched.map((p) => cleanStr(p.name)));
-  const missingLocal = normalizedLocalProducts.filter((ip) => !seenNames.has(cleanStr(ip.name)));
+  const missingLocal = normalizedLocalProducts.filter((ip) => !matchedLocalIds.has(String(ip.id)));
 
   return sortNewestFirst([...enriched, ...missingLocal]);
 }
 
+// Module-level in-memory SWR cache + single-flight request deduplication
+// Prevents thundering-herd calls to Django under concurrent traffic and keeps
+// SSR responses sub-100ms on small/free hosting plans.
+const CACHE_FRESH_MS = 10 * 60 * 1000; // 10 min fresh
+const CACHE_STALE_MS = 60 * 60 * 1000; // 60 min stale-while-revalidate
+let cachedCatalog = null;
+let cacheTimestamp = 0;
+let inFlightCatalogPromise = null;
+const productMissCache = new Map(); // id -> { value, ts }
+const MISS_TTL_MS = 5 * 60 * 1000;
+
+async function fetchRemoteCatalogOnce() {
+  if (inFlightCatalogPromise) return inFlightCatalogPromise;
+
+  inFlightCatalogPromise = (async () => {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 2500);
+      const res = await fetch(`${API_BASE_URL}/products`, {
+        signal: controller.signal,
+        next: { revalidate: 1800 },
+        headers: { Accept: 'application/json' },
+      });
+      clearTimeout(timeout);
+
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          const merged = mergeRemoteWithLocal(data);
+          cachedCatalog = merged;
+          cacheTimestamp = Date.now();
+          return merged;
+        }
+      }
+    } catch {
+      // Backend cold start or timeout: keep existing cache or fall back to local catalog
+    } finally {
+      inFlightCatalogPromise = null;
+    }
+
+    if (cachedCatalog && cachedCatalog.length > 0) {
+      return cachedCatalog;
+    }
+    const local = getLocalCatalog();
+    cachedCatalog = local;
+    cacheTimestamp = Date.now() - CACHE_FRESH_MS + 60 * 1000; // retry live API in ~60s
+    return local;
+  })();
+
+  return inFlightCatalogPromise;
+}
+
 /**
- * Fetch the full public product catalog on the server with fast timeout + ISR cache.
- * Falls back immediately to the curated local catalog if Render is cold-starting/offline.
+ * Fetch the full public product catalog on the server with in-memory SWR cache
+ * and single-flight coalescing (instant <1ms reads under traffic spikes).
  */
 export async function getServerCatalog() {
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch(`${API_BASE_URL}/products`, {
-      signal: controller.signal,
-      next: { revalidate: 300 },
-      headers: { Accept: 'application/json' },
-    });
-    clearTimeout(timeout);
+  const now = Date.now();
+  const age = now - cacheTimestamp;
 
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        return mergeRemoteWithLocal(data);
-      }
-    }
-  } catch {
-    // Render cold start or offline build: fall back gracefully to local catalog
+  if (cachedCatalog && age < CACHE_FRESH_MS) {
+    return cachedCatalog;
   }
-  return getLocalCatalog();
+
+  if (cachedCatalog && age < CACHE_STALE_MS) {
+    // Serve stale immediately; refresh in background (single-flight)
+    void fetchRemoteCatalogOnce();
+    return cachedCatalog;
+  }
+
+  return fetchRemoteCatalogOnce();
 }
 
 /**
  * Fetch a single product by ID for SSR product detail pages & generateMetadata.
- * Returns null if the product truly does not exist (so Next.js returns real HTTP 404).
+ * Uses the cached catalog first so pages do NOT trigger duplicate API requests.
  */
-export async function getServerProductById(id) {
+export async function getServerProductById(id, preloadedCatalog = null) {
   if (!id) return null;
   const idStr = String(id).trim();
   if (!idStr) return null;
 
-  const catalog = await getServerCatalog();
+  const catalog = preloadedCatalog || (await getServerCatalog());
   const foundInCatalog = catalog.find((p) => String(p.id) === idStr);
   if (foundInCatalog) return foundInCatalog;
 
-  // Direct backend lookup in case a brand-new product was just added
+  const missed = productMissCache.get(idStr);
+  if (missed && Date.now() - missed.ts < MISS_TTL_MS) {
+    return missed.value;
+  }
+
+  // Direct backend lookup only if a brand-new product is missing from the cached catalog
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3000);
+    const timeout = setTimeout(() => controller.abort(), 2500);
     const res = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(idStr)}`, {
       signal: controller.signal,
-      next: { revalidate: 300 },
+      next: { revalidate: 1800 },
       headers: { Accept: 'application/json' },
     });
     clearTimeout(timeout);
@@ -214,13 +342,17 @@ export async function getServerProductById(id) {
       if (remote && remote.id != null) {
         const merged = mergeRemoteWithLocal([remote]);
         const exact = merged.find((p) => String(p.id) === idStr);
-        if (exact && isRealPublicProduct(exact)) return exact;
+        if (exact && isRealPublicProduct(exact)) {
+          productMissCache.set(idStr, { value: exact, ts: Date.now() });
+          return exact;
+        }
       }
     }
   } catch {
     // Ignore network timeout and fall through to null (real 404)
   }
 
+  productMissCache.set(idStr, { value: null, ts: Date.now() });
   return null;
 }
 
