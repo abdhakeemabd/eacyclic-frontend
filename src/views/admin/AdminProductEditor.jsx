@@ -255,24 +255,52 @@ function AdminProductEditor() {
     });
   };
 
-  // File Handlers
-  const fileToBase64 = (file) => {
+  // File Handlers — resize & compress images client-side so database stays fast & tiny
+  const compressImageFile = (file, maxDimension = 800, quality = 0.78) => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
+      reader.onerror = (err) => reject(err);
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => resolve(reader.result);
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDimension || height > maxDimension) {
+            const ratio = Math.min(maxDimension / width, maxDimension / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          let compressed = canvas.toDataURL('image/webp', quality);
+          if (!compressed.startsWith('data:image/webp')) {
+            compressed = canvas.toDataURL('image/jpeg', quality);
+          }
+          resolve(compressed);
+        };
+        img.src = reader.result;
+      };
       reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = (error) => reject(error);
     });
   };
 
   const handleImageChange = async (e) => {
-    const files = Array.from(e.target.files);
-    if (files.length > 0) {
-      const base64Images = await Promise.all(files.map(file => fileToBase64(file)));
-      const newGallery = [...formData.gallery, ...base64Images];
-      setFormData({ ...formData, gallery: newGallery, image_url: newGallery[0] || '' });
-      setImagePreviews(newGallery);
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const processed = await Promise.all(files.map((file) => compressImageFile(file)));
+    const oversized = processed.some((b64) => b64.length > 220000);
+    if (oversized) {
+      showError(
+        'Large Image Warning',
+        'One of your images is still large after compression. For fastest loading, use an image URL or a smaller photo.'
+      );
     }
+    const newGallery = [...formData.gallery, ...processed];
+    setFormData({ ...formData, gallery: newGallery, image_url: newGallery[0] || '' });
+    setImagePreviews(newGallery);
   };
 
   const handleAddImageUrl = (e) => {

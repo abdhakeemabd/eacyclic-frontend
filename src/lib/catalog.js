@@ -176,10 +176,8 @@ export function getLocalCatalog() {
 }
 
 function mergeRemoteWithLocal(remoteProducts) {
-  const matchedLocalIds = new Set();
   const enriched = remoteProducts.filter(isRealPublicProduct).map((fp) => {
     const matched = matchLocalProduct(fp, normalizedLocalProducts);
-    if (matched) matchedLocalIds.add(String(matched.id));
 
     const isExternalUpload =
       typeof fp.image_url === 'string' &&
@@ -232,9 +230,9 @@ function mergeRemoteWithLocal(remoteProducts) {
     return normalizeProduct(merged);
   });
 
-  const missingLocal = normalizedLocalProducts.filter((ip) => !matchedLocalIds.has(String(ip.id)));
-
-  return sortNewestFirst([...enriched, ...missingLocal]);
+  // Live API is the source of truth when reachable: do NOT re-inject deleted/inactive
+  // local products (keeps storefront and /sitemap.xml strictly in sync with Django DB).
+  return sortNewestFirst(enriched);
 }
 
 // Module-level in-memory SWR cache + single-flight request deduplication
