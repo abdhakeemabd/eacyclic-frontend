@@ -201,10 +201,12 @@ function mergeRemoteWithLocal(remoteProducts) {
         ? [resolvedImage]
         : [];
 
-    const isGenericLaundryTitle =
-      cleanStr(fp.name || fp.title) === 'laundrypodsclothstainremovingpods';
+    const fpClean = cleanStr(fp.name || fp.title);
+    const isGenericDuplicateTitle =
+      fpClean === 'laundrypodsclothstainremovingpods' ||
+      fpClean === 'panchalohapolishedringtraditionalsacredringsize22';
     const resolvedName =
-      isGenericLaundryTitle && matched?.name
+      isGenericDuplicateTitle && matched?.name
         ? matched.name
         : sanitizeProductText(fp.name || fp.title || matched?.name || 'Product');
 

@@ -28,7 +28,7 @@ export default function Footer() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
             
             {/* Left Brand Column */}
-            <div className="md:col-span-6 space-y-4">
+            <div className="md:col-span-5 space-y-4">
               <Link href="/" className="inline-block" aria-label="Eacyclic">
                 <img src={resolveImgSrc(Logo)} alt="Eacyclic" className="h-7 sm:h-9 object-contain max-w-[140px]" />
               </Link>
@@ -104,8 +104,37 @@ export default function Footer() {
               </ul>
             </div>
 
+            {/* Policies Column */}
+            <div className="md:col-span-2 space-y-3">
+              <h4 className="text-xs font-bold text-gray-900 tracking-wider uppercase">
+                Policies
+              </h4>
+              <ul className="space-y-2 text-xs sm:text-sm text-gray-600">
+                <li>
+                  <Link href="/privacy-policy" className="hover:text-[#134e35] transition-colors">
+                    Privacy policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/terms" className="hover:text-[#134e35] transition-colors">
+                    Terms &amp; conditions
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/shipping-policy" className="hover:text-[#134e35] transition-colors">
+                    Shipping policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/return-policy" className="hover:text-[#134e35] transition-colors">
+                    Return &amp; refund
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
             {/* Let's talk Column */}
-            <div className="md:col-span-3 space-y-3">
+            <div className="md:col-span-2 space-y-3">
               <h4 className="text-xs font-bold text-gray-900 tracking-wider uppercase">
                 Let's talk
               </h4>

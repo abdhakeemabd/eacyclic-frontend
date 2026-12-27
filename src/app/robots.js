@@ -5,7 +5,19 @@ export default function robots() {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/product', '/product-view/', '/category/', '/about', '/contact', '/faq'],
+        allow: [
+          '/',
+          '/product',
+          '/product-view/',
+          '/category/',
+          '/about',
+          '/contact',
+          '/faq',
+          '/privacy-policy',
+          '/terms',
+          '/shipping-policy',
+          '/return-policy',
+        ],
         disallow: [
           '/admin',
           '/admin/',

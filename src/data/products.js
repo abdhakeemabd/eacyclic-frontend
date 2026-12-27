@@ -701,9 +701,9 @@ export const products = [
     },
     {
         id: "58",
-        title: 'Pancha Loha Polished Ring – Traditional Sacred Ring  size 2.2',
+        title: 'Pancha Loha Polished Ring – Traditional Sacred Ring (Classic Set, Size 2.2)',
         category: 'Traditional Jewellery',
-        content: 'Pancha Loha Polished Ring – Traditional Sacred Ring  size 2.2',
+        content: 'Pancha Loha Polished Ring – Traditional Sacred Ring (Classic Set, Size 2.2)',
         oldPrice: '700',
         offer: "21%",
         offerPrice: "550",
@@ -722,9 +722,9 @@ export const products = [
     },
     {
         id: "59",
-        title: 'Pancha Loha Polished Ring – Traditional Sacred Ring  size 2.2',
+        title: 'Pancha Loha Polished Ring – Traditional Sacred Ring (Premium Design Set, Size 2.2)',
         category: 'Traditional Jewellery',
-        content: 'Pancha Loha Polished Ring – Traditional Sacred Ring  size 2.2',
+        content: 'Pancha Loha Polished Ring – Traditional Sacred Ring (Premium Design Set, Size 2.2)',
         oldPrice: '1100',
         offer: "18%",
         offerPrice: "900",
