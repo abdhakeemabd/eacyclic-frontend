@@ -96,13 +96,8 @@ export const ProductProvider = ({ children, initialProducts = null }) => {
         const filteredRemote = isAdminRoute
           ? fetchedProducts
           : fetchedProducts.filter(isRealPublicProduct);
-        const { enriched, matchedLocalIds } = mergeProductsWithLocalAssets(filteredRemote);
-        const localList = getLocalCatalog();
-        const missingInitial = isAdminRoute
-          ? []
-          : localList.filter((ip) => !matchedLocalIds.has(String(ip.id)));
-
-        setProducts(getSortedProducts([...enriched, ...missingInitial]));
+        const { enriched } = mergeProductsWithLocalAssets(filteredRemote);
+        setProducts(getSortedProducts(enriched));
       } else {
         setProducts(getLocalCatalog());
       }
