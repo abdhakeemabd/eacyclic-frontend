@@ -27,7 +27,7 @@ const nextConfig = {
         ],
       },
       {
-        source: '/(about|contact|faq)',
+        source: '/(about|contact|faq|privacy-policy|terms|shipping-policy|return-policy)',
         headers: [
           {
             key: 'Cache-Control',
@@ -37,6 +37,15 @@ const nextConfig = {
       },
       {
         source: '/',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
+        source: '/product',
         headers: [
           {
             key: 'Cache-Control',

@@ -70,9 +70,16 @@ export default function Products({ initialCategory = null, initialSearch = '', i
     const params = new URLSearchParams(window.location.search);
     const search = params.get('search');
     const category = params.get('category');
+    if (category && !search && !initialCategory) {
+      const targetSlug = slugifyCategory(category);
+      if (targetSlug) {
+        window.location.replace(`/category/${encodeURIComponent(targetSlug)}`);
+        return;
+      }
+    }
     if (search !== null && search !== undefined) setSearchTerm(search);
     if (category) setActiveTab(normalizeCategory(category));
-  }, []);
+  }, [initialCategory]);
 
   const lastProductElementRef = useCallback((node) => {
     if (observer.current) observer.current.disconnect();
