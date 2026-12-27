@@ -1,6 +1,10 @@
+'use client';
+
 import React, { useState, useRef, useEffect } from 'react';
 import Logo from '../assets/images/logo/logo.png';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { resolveImgSrc } from '@/lib/seo';
+import Link from 'next/link';
+import { useRouter, usePathname } from 'next/navigation';
 import { useAdmin } from '../context/AdminContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -60,8 +64,10 @@ const AdminLayout = ({ children }) => {
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   
   const profileDropdownRef = useRef(null);
-  const navigate = useNavigate();
-  const location = useLocation();
+  const router = useRouter();
+  const navigate = (path, opts) => (opts?.replace ? router.replace(path) : router.push(path));
+  const pathname = usePathname() || '';
+  const location = { pathname };
 
   // Close profile dropdown on click outside
   useEffect(() => {
@@ -131,7 +137,7 @@ const AdminLayout = ({ children }) => {
                 onClick={() => navigate('/admin/dashboard')}
               >
                 <div className="w-10 h-10 rounded-xl bg-white border border-slate-700/60 flex items-center justify-center p-1.5 shadow-md shrink-0">
-                  <img src={Logo} alt="Logo" className="w-full h-full object-contain" />
+                  <img src={resolveImgSrc(Logo)} alt="Logo" className="w-full h-full object-contain" />
                 </div>
                 <div className="overflow-hidden">
                   <div className="flex items-center gap-1.5">
@@ -157,7 +163,7 @@ const AdminLayout = ({ children }) => {
                 onClick={() => navigate('/admin/dashboard')}
                 title="Eacyclic Admin"
               >
-                <img src={Logo} alt="Logo" className="w-full h-full object-contain" />
+                <img src={resolveImgSrc(Logo)} alt="Logo" className="w-full h-full object-contain" />
               </motion.div>
             )}
           </AnimatePresence>
@@ -304,7 +310,7 @@ const AdminLayout = ({ children }) => {
               <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800 bg-[#0c1322] shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-white border border-slate-700/60 flex items-center justify-center p-1 shadow-sm">
-                    <img src={Logo} alt="Logo" className="w-full h-full object-contain" />
+                    <img src={resolveImgSrc(Logo)} alt="Logo" className="w-full h-full object-contain" />
                   </div>
                   <div>
                     <span className="font-black text-base text-white block leading-tight">Eacyclic</span>

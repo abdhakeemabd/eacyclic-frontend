@@ -1,5 +1,8 @@
+'use client';
+
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { Search, ShoppingBag, Heart, User, Menu, X } from 'lucide-react';
 import { showConfirm } from '../utils/swalUtils';
 import { useCart } from '../context/CartContext';
@@ -7,6 +10,7 @@ import { useUser } from '../context/UserContext';
 import { useProducts } from '../context/ProductContext';
 import OTPLoginModal from './OTPLoginModal';
 import Logo from '../assets/images/logo/logo.png';
+import { resolveImgSrc } from '@/lib/seo';
 
 export default function Header() {
   const { user, logout, isAuthenticated } = useUser();
@@ -20,14 +24,14 @@ export default function Header() {
 
   const userMenuRef = useRef();
   const searchInputRef = useRef();
-  const location = useLocation();
-  const navigate = useNavigate();
+  const pathname = usePathname() || '/';
+  const router = useRouter();
 
   const isActive = (path) => {
     if (path === '/product') {
-      return location.pathname === '/product' || location.pathname.startsWith('/product-view/');
+      return pathname === '/product' || pathname.startsWith('/product-view/') || pathname.startsWith('/category/');
     }
-    return location.pathname === path;
+    return pathname === path;
   };
 
   useEffect(() => {
@@ -75,7 +79,7 @@ export default function Header() {
     ).then((result) => {
       if (result.isConfirmed) {
         logout();
-        navigate('/', { replace: true });
+        router.replace('/');
       }
     });
   };
@@ -83,7 +87,7 @@ export default function Header() {
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/product?search=${encodeURIComponent(searchQuery)}`);
+      router.push(`/product?search=${encodeURIComponent(searchQuery)}`);
       setSearchOpen(false);
     }
   };
@@ -95,7 +99,7 @@ export default function Header() {
       {/* 1. Top Announcement Bar */}
       <div className="bg-[#134e35] text-white py-2 px-4 text-center text-[11px] sm:text-xs font-medium tracking-wide flex items-center justify-center gap-1.5 print:hidden">
         <span>Cash on Delivery & Free Doorstep Shipping across Kerala & India</span>
-        <Link to="/product" className="inline-flex items-center hover:underline font-bold ml-1">
+        <Link href="/product" className="inline-flex items-center hover:underline font-bold ml-1">
           <span>Shop now ↗</span>
         </Link>
       </div>
@@ -115,8 +119,8 @@ export default function Header() {
           </div>
 
           {/* Brand Logo */}
-          <Link to="/" className="shrink-0 flex items-center" aria-label="Eacyclic Home">
-            <img src={Logo} alt="Eacyclic" className="h-11 sm:h-12 object-contain max-w-[140px]" />
+          <Link href="/" className="shrink-0 flex items-center" aria-label="Eacyclic Home">
+            <img src={resolveImgSrc(Logo)} alt="Eacyclic" className="h-11 sm:h-12 object-contain max-w-[140px]" />
           </Link>
 
           {/* Desktop Navigation Links */}
@@ -128,7 +132,7 @@ export default function Header() {
             ].map((item) => (
               <Link
                 key={item.to}
-                to={item.to}
+                href={item.to}
                 className={`text-sm font-medium transition-colors relative py-1 ${
                   isActive(item.to)
                     ? 'text-[#134e35] font-semibold'
@@ -154,7 +158,7 @@ export default function Header() {
             </button>
 
             <Link
-              to={isAuthenticated ? "/profile?tab=wishlist" : "/wishlist"}
+              href={isAuthenticated ? "/profile?tab=wishlist" : "/wishlist"}
               className="p-2 text-gray-700 hover:text-[#134e35] hover:bg-[#f0f4f1] rounded-full transition-colors relative"
               aria-label="Wishlist"
             >
@@ -197,14 +201,14 @@ export default function Header() {
                       <p className="text-[11px] text-gray-500 truncate">{user?.phone || user?.email}</p>
                     </div>
                     <Link
-                      to="/profile?tab=orders"
+                      href="/profile?tab=orders"
                       onClick={() => setUserMenuOpen(false)}
                       className="block px-4 py-2 text-xs text-gray-700 hover:bg-gray-50 transition-colors"
                     >
                       Your Orders (Buy Again)
                     </Link>
                     <Link
-                      to="/profile"
+                      href="/profile"
                       onClick={() => setUserMenuOpen(false)}
                       className="block px-4 py-2 text-xs text-gray-700 hover:bg-gray-50 transition-colors"
                     >
@@ -276,13 +280,12 @@ export default function Header() {
                     return (
                       <Link
                         key={item.id}
-                        to={`/product-view/${item.id}`}
-                        state={{ product: item }}
+                        href={`/product-view/${item.id}`}
                         onClick={() => setSearchOpen(false)}
                         className="flex items-center gap-3 px-4 py-2.5 hover:bg-[#f6f9f7] transition-colors"
                       >
                         <img
-                          src={img}
+                          src={resolveImgSrc(img)}
                           alt={item.name || item.title}
                           className="w-10 h-10 rounded-lg object-contain bg-gray-50 p-0.5 shrink-0"
                         />
@@ -313,7 +316,7 @@ export default function Header() {
             ].map((item) => (
               <Link
                 key={item.to}
-                to={item.to}
+                href={item.to}
                 onClick={() => setMenuOpen(false)}
                 className="block py-2 text-sm font-semibold text-gray-800 hover:text-[#134e35]"
               >

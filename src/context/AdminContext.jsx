@@ -1,3 +1,5 @@
+'use client';
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { adminAPI } from '../utils/api';
 
@@ -15,41 +17,62 @@ export const AdminProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [adminUser, setAdminUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [darkMode, setDarkMode] = useState(localStorage.getItem('adminDarkMode') === 'true');
-  const [themeColor, setThemeColor] = useState(localStorage.getItem('adminThemeColor') || 'indigo');
+  const [darkMode, setDarkMode] = useState(false);
+  const [themeColor, setThemeColor] = useState('indigo');
+  const [themeHydrated, setThemeHydrated] = useState(false);
 
-  // Restore session from localStorage on mount
+  // Restore session & preferences from localStorage safely on client mount
   useEffect(() => {
-    const storedAdmin = localStorage.getItem('adminUser');
-    const storedToken = localStorage.getItem('adminToken');
-    if (storedAdmin && storedToken) {
-      try {
+    try {
+      const storedAdmin = localStorage.getItem('adminUser');
+      const storedToken = localStorage.getItem('adminToken');
+      if (storedAdmin && storedToken) {
         const parsedAdmin = JSON.parse(storedAdmin);
         setAdminUser(parsedAdmin);
         setIsAuthenticated(true);
-      } catch (error) {
-        console.error('Error parsing stored admin:', error);
+      }
+      setDarkMode(localStorage.getItem('adminDarkMode') === 'true');
+      setThemeColor(localStorage.getItem('adminThemeColor') || 'indigo');
+    } catch (error) {
+      console.error('Error parsing stored admin:', error);
+      try {
         localStorage.removeItem('adminUser');
         localStorage.removeItem('adminToken');
+      } catch {
+        // ignore
       }
+    } finally {
+      setThemeHydrated(true);
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
-  // Theme effects
+  // Theme effects (only apply admin dark mode on /admin routes so public storefront stays clean)
   useEffect(() => {
-    if (darkMode) {
+    if (!themeHydrated) return;
+    const isAdminRoute =
+      typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+    if (darkMode && isAdminRoute) {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
-    localStorage.setItem('adminDarkMode', darkMode);
-  }, [darkMode]);
+    try {
+      localStorage.setItem('adminDarkMode', String(darkMode));
+    } catch {
+      // ignore
+    }
+  }, [darkMode, themeHydrated]);
 
   useEffect(() => {
+    if (!themeHydrated) return;
     document.documentElement.setAttribute('data-theme', themeColor);
-    localStorage.setItem('adminThemeColor', themeColor);
-  }, [themeColor]);
+    try {
+      localStorage.setItem('adminThemeColor', themeColor);
+    } catch {
+      // ignore
+    }
+  }, [themeColor, themeHydrated]);
 
   // Login — calls real Django backend
   const login = async (username, password) => {
@@ -96,14 +119,24 @@ export const AdminProvider = ({ children }) => {
     }
   };
 
-  const toggleDarkMode = () => setDarkMode(!darkMode);
+  const toggleDarkMode = () => setDarkMode((prev) => !prev);
   const changeTheme = (color) => setThemeColor(color);
 
   return (
-    <AdminContext.Provider value={{ 
-      isAuthenticated, adminUser, login, logout, logoutAll, loading,
-      darkMode, toggleDarkMode, themeColor, changeTheme 
-    }}>
+    <AdminContext.Provider
+      value={{
+        isAuthenticated,
+        adminUser,
+        login,
+        logout,
+        logoutAll,
+        loading,
+        darkMode,
+        toggleDarkMode,
+        themeColor,
+        changeTheme,
+      }}
+    >
       {children}
     </AdminContext.Provider>
   );

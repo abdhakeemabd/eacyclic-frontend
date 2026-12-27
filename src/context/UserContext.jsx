@@ -1,24 +1,13 @@
+'use client';
+
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { userAPI } from '../utils/api';
 
 const UserContext = createContext();
 
 export const UserProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    try {
-      const savedUser = localStorage.getItem('user');
-      return savedUser ? JSON.parse(savedUser) : null;
-    } catch (e) {
-      console.error('Failed to parse user from localStorage:', e);
-      return null;
-    }
-  });
-
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    const token = localStorage.getItem('authToken');
-    const savedUser = localStorage.getItem('user');
-    return Boolean(token && savedUser);
-  });
+  const [user, setUser] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -54,13 +43,21 @@ export const UserProvider = ({ children }) => {
     return false;
   };
 
-  // Load user and sync database on mount
+  // Hydrate user session from localStorage safely after mount (prevents SSR mismatch)
   useEffect(() => {
-    const token = localStorage.getItem('authToken');
-    if (user && token) {
-      if (user.isOffline) {
-        setIsOfflineMode(true);
+    try {
+      const token = localStorage.getItem('authToken');
+      const savedUser = localStorage.getItem('user');
+      if (token && savedUser) {
+        const parsed = JSON.parse(savedUser);
+        setUser(parsed);
+        setIsAuthenticated(true);
+        if (parsed?.isOffline) {
+          setIsOfflineMode(true);
+        }
       }
+    } catch (e) {
+      console.error('Failed to hydrate user from localStorage:', e);
     }
   }, []);
 

@@ -1,10 +1,15 @@
+'use client';
+
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Heart, Plus, Check, Truck, ArrowRight } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useUser } from '../context/UserContext';
 import { getProductVariants } from '../utils/variantUtils';
 import ImageLoader from './image-loader';
+import { setCheckoutState } from '@/lib/navState';
+import { resolveImgSrc } from '@/lib/seo';
 
 const FALLBACK_BADGES = ['Best seller', 'Everyday essential', 'Popular pick', 'New arrival', 'Top rated', 'Staff pick'];
 
@@ -12,7 +17,7 @@ const FALLBACK_BADGES = ['Best seller', 'Everyday essential', 'Popular pick', 'N
  * Shared high-converting product card used across Home, Catalog, and Related Products.
  */
 export default function ProductCard({ product, index = 0, priority = false, onQuickView, showDescription = false }) {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { addToCart, toggleLike, isLiked, openCartDrawer } = useCart();
   const { requireLogin } = useUser();
   const [justAdded, setJustAdded] = useState(false);
@@ -49,7 +54,7 @@ export default function ProductCard({ product, index = 0, priority = false, onQu
       ? `-${discountPct}% OFF`
       : FALLBACK_BADGES[index % FALLBACK_BADGES.length];
 
-  const imageSrc = product.image_url || product.image || (product.gallery && product.gallery[0]);
+  const imageSrc = resolveImgSrc(product.image_url || product.image || (product.gallery && product.gallery[0]));
   const title = product.name || product.title || 'Product';
   const category = product.category || 'STORE PICK';
   const description = product.description || product.content || '';
@@ -59,7 +64,7 @@ export default function ProductCard({ product, index = 0, priority = false, onQu
   const productUrl = `/product-view/${product.id}`;
 
   const handleNavigateDetails = () => {
-    navigate(productUrl, { state: { product } });
+    router.push(productUrl);
   };
 
   const handleAddAction = async (e) => {
@@ -83,7 +88,8 @@ export default function ProductCard({ product, index = 0, priority = false, onQu
       return;
     }
     requireLogin(() => {
-      navigate('/checkout', { state: { product, quantity: 1 } });
+      setCheckoutState({ product, quantity: 1 });
+      router.push('/checkout');
     });
   };
 
@@ -116,8 +122,7 @@ export default function ProductCard({ product, index = 0, priority = false, onQu
         </button>
 
         <Link
-          to={productUrl}
-          state={{ product }}
+          href={productUrl}
           onClick={(e) => e.stopPropagation()}
           className="w-full h-full flex items-center justify-center transition-transform duration-500 group-hover:scale-105"
           aria-label={`View ${title}`}
@@ -140,8 +145,7 @@ export default function ProductCard({ product, index = 0, priority = false, onQu
 
           <h3 className="font-bold text-gray-900 text-xs sm:text-sm line-clamp-2 group-hover:text-[#134e35] transition-colors mb-1.5 leading-snug">
             <Link
-              to={productUrl}
-              state={{ product }}
+              href={productUrl}
               onClick={(e) => e.stopPropagation()}
               title={title}
               className="hover:text-[#134e35] transition-colors"

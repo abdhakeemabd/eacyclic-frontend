@@ -1,8 +1,9 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Truck, ShieldCheck, CheckCircle2, RotateCcw, ArrowRight } from 'lucide-react';
 import heroLivingImg from '../assets/images/img/2.webp';
 import heroDecorImg from '../assets/images/img/4.webp';
+import { resolveImgSrc } from '@/lib/seo';
 
 export default function HomeBanner() {
   const trustFeatures = [
@@ -46,7 +47,7 @@ export default function HomeBanner() {
               </p>
 
               <h1 className="text-4xl sm:text-5xl xl:text-[54px] font-semibold tracking-[-0.025em] text-[#14261c] leading-[1.12] mb-4">
-                Thoughtful finds for your home.
+                Eacyclic — thoughtful finds for your home.
               </h1>
 
               <p className="text-[#4e5b52] text-sm sm:text-base leading-relaxed mb-7 max-w-md font-normal">
@@ -55,7 +56,7 @@ export default function HomeBanner() {
 
               <div className="flex flex-wrap items-center gap-4">
                 <Link
-                  to="/product"
+                  href="/product"
                   className="inline-flex items-center justify-center gap-2.5 bg-[#134e35] hover:bg-[#0e3a27] text-white text-sm font-medium px-7 py-3.5 rounded-full transition-all duration-300 shadow-sm hover:shadow-md active:scale-95 group"
                 >
                   <span>Explore products</span>
@@ -63,7 +64,7 @@ export default function HomeBanner() {
                 </Link>
 
                 <Link
-                  to="/product?category=Home%20Decor"
+                  href="/category/home-decor"
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-[#134e35] hover:text-[#0b2b1d] px-3 py-3 transition-colors group"
                 >
                   <span>Discover home</span>
@@ -93,11 +94,11 @@ export default function HomeBanner() {
               <div className="grid grid-cols-12 gap-3.5 sm:gap-4 items-stretch">
                 {/* Main Tall Living Room Image */}
                 <Link
-                  to="/product"
+                  href="/product"
                   className="col-span-7 relative group rounded-3xl overflow-hidden bg-[#efeae1] aspect-[4/5] shadow-sm"
                 >
                   <img
-                    src={heroLivingImg}
+                    src={resolveImgSrc(heroLivingImg)}
                     alt="Warm living room furniture and decor from Eacyclic"
                     fetchPriority="high"
                     decoding="async"
@@ -113,12 +114,12 @@ export default function HomeBanner() {
                 {/* Right Stacked Column */}
                 <div className="col-span-5 flex flex-col gap-3.5 sm:gap-4">
                   <Link
-                    to="/product?category=Home%20Decor"
+                    href="/category/home-decor"
                     className="relative group rounded-3xl overflow-hidden bg-[#efeae1] aspect-[4/3.6] shadow-sm"
                   >
                     <img
-                      src={heroDecorImg}
-                      alt="Minimalist home decor and indoor plant essentials"
+                      src={resolveImgSrc(heroDecorImg)}
+                      alt="Minimalist home decor and indoor plant essentials from Eacyclic"
                       decoding="async"
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
@@ -130,7 +131,7 @@ export default function HomeBanner() {
                   </Link>
 
                   <Link
-                    to="/product"
+                    href="/product"
                     className="flex-1 rounded-3xl bg-[#134e35] hover:bg-[#0f3f2b] text-white p-5 sm:p-6 flex flex-col justify-between transition-colors shadow-sm group"
                   >
                     <div>

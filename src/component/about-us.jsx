@@ -1,7 +1,8 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 import { ShieldCheck, Truck, RotateCcw, Headphones } from 'lucide-react'
 import About1 from "../assets/images/img/1.webp"
+import { resolveImgSrc } from '@/lib/seo'
 
 function AboutUs() {
   return (
@@ -11,7 +12,7 @@ function AboutUs() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
 
           <div className="md:col-span-6">
-            <img className="rounded-2xl shadow-sm w-full object-cover max-h-[420px]" src={About1} alt="About Eacyclic" />
+            <img className="rounded-2xl shadow-sm w-full object-cover max-h-[420px]" src={resolveImgSrc(About1)} alt="About Eacyclic online store in Malappuram, Kerala" />
           </div>
 
           <div className="md:col-span-6 space-y-4">
@@ -25,7 +26,7 @@ function AboutUs() {
             </p>
             <div className="pt-2">
               <Link 
-                to="/product" 
+                href="/product" 
                 className="inline-flex items-center gap-2 bg-[#134e35] hover:bg-[#0e3a27] text-white py-3 px-6 rounded-full text-xs sm:text-sm font-semibold transition-all shadow-xs"
               >
                 <span>Explore Products</span>

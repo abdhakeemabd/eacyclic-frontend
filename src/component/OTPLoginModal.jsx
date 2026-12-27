@@ -1,8 +1,11 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
 import { useUser } from '../context/UserContext';
 import { pushToast } from '../utils/feedbackBus';
 import { FaEnvelope, FaKey, FaTimes, FaCheckCircle, FaExclamationCircle, FaArrowLeft, FaSpinner, FaRedo } from 'react-icons/fa';
 import Logo from '../assets/images/logo/logo.png';
+import { resolveImgSrc } from '@/lib/seo';
 
 const OTPLoginModal = ({ isOpen, onClose, onSuccess }) => {
   const { sendOTP, verifyOTP } = useUser();
@@ -255,7 +258,7 @@ const OTPLoginModal = ({ isOpen, onClose, onSuccess }) => {
                   <FaCheckCircle className="text-3xl text-green-400" />
                 </div>
               ) : (
-                <img src={Logo} alt="Eacyclic Logo" className="h-9 object-contain drop-shadow-md" />
+                <img src={resolveImgSrc(Logo)} alt="Eacyclic Logo" className="h-9 object-contain drop-shadow-md" />
               )}
             </div>
 

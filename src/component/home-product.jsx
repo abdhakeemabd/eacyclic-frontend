@@ -1,5 +1,8 @@
+'use client';
+
 import React, { useState, useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Sparkles, Truck, RefreshCw, ShieldCheck, ArrowRight, ChevronDown } from 'lucide-react';
 import { STORE_FAQS } from '../data/faqs';
 import { FaInstagram } from 'react-icons/fa';
@@ -10,10 +13,13 @@ import QuickViewModal from './QuickViewModal';
 import ImageLoader from './image-loader';
 import ProductSkeleton from './product-skeleton';
 import ProductCard from './ProductCard';
+import { slugifyCategory } from '@/lib/seo';
+import { setCheckoutState } from '@/lib/navState';
 
-export default function HomeProduct() {
-  const navigate = useNavigate();
-  const { products = [], loading } = useProducts();
+export default function HomeProduct({ initialProducts = null }) {
+  const router = useRouter();
+  const { products: contextProducts = [], loading } = useProducts();
+  const products = contextProducts.length > 0 ? contextProducts : (initialProducts || []);
   const { recentOrders = [], reorderOrder } = useCart();
   const { requireLogin } = useUser();
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -85,7 +91,7 @@ export default function HomeProduct() {
             </div>
 
             <Link
-              to="/product"
+              href="/product"
               className="text-xs sm:text-sm font-semibold text-gray-700 hover:text-[#134e35] flex items-center gap-1 transition-colors group"
             >
               <span>All categories</span>
@@ -97,7 +103,7 @@ export default function HomeProduct() {
             {categoryList.map((cat, idx) => (
               <Link
                 key={idx}
-                to={`/product?category=${encodeURIComponent(cat.name)}`}
+                href={`/category/${slugifyCategory(cat.name)}`}
                 className="flex flex-col items-center group text-center"
               >
                 <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-22 md:h-22 rounded-full bg-[#f0f2f0] flex items-center justify-center p-2.5 transition-all duration-300 group-hover:scale-105 group-hover:shadow-md group-hover:ring-2 group-hover:ring-[#134e35]/20 border border-gray-100 overflow-hidden">
@@ -136,7 +142,7 @@ export default function HomeProduct() {
             </div>
 
             <Link
-              to="/product"
+              href="/product"
               className="text-xs sm:text-sm font-semibold text-gray-700 hover:text-[#134e35] flex items-center gap-1 transition-colors group"
             >
               <span>View all products</span>
@@ -176,7 +182,7 @@ export default function HomeProduct() {
                 </h2>
               </div>
               <Link
-                to="/profile?tab=orders"
+                href="/profile?tab=orders"
                 className="text-xs sm:text-sm font-semibold text-[#134e35] hover:underline"
               >
                 View all orders →
@@ -211,7 +217,8 @@ export default function HomeProduct() {
                           if (ord) {
                             const { items } = await reorderOrder({ ...ord, items: [item] });
                             if (items.length > 0) {
-                              navigate('/checkout', { state: { cartItems: items } });
+                              setCheckoutState({ cartItems: items });
+                              router.push('/checkout');
                             }
                           }
                         });
@@ -279,7 +286,7 @@ export default function HomeProduct() {
               </p>
               <div className="pt-2">
                 <Link
-                  to="/contact"
+                  href="/contact"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#134e35] hover:bg-[#0e3a27] text-white text-xs font-semibold transition-colors"
                 >
                   <span>Contact Support</span>
@@ -357,7 +364,7 @@ export default function HomeProduct() {
                 <span>Follow @eacyclic</span>
               </a>
               <Link
-                to="/product"
+                href="/product"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#134e35] hover:bg-[#0e3a27] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors"
               >
                 <span>Shop All Products</span>

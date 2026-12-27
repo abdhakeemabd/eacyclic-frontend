@@ -1,12 +1,16 @@
+'use client';
+
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { X, ShoppingBag, Trash2, Minus, Plus, ArrowRight, ShieldCheck, Truck } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useUser } from '../context/UserContext';
 import ImageLoader from './image-loader';
+import { setCheckoutState } from '@/lib/navState';
 
 export default function CartDrawer() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { requireLogin } = useUser();
   const {
     cart,
@@ -28,7 +32,8 @@ export default function CartDrawer() {
   const handleCheckout = () => {
     closeCartDrawer();
     requireLogin(() => {
-      navigate('/checkout', { state: { cartItems: cart } });
+      setCheckoutState({ cartItems: cart });
+      router.push('/checkout');
     });
   };
 
@@ -88,7 +93,7 @@ export default function CartDrawer() {
                 </p>
               </div>
               <Link
-                to="/product"
+                href="/product"
                 onClick={closeCartDrawer}
                 className="px-6 py-2.5 rounded-full bg-[#134e35] hover:bg-[#0e3a27] text-white text-xs font-bold transition-colors"
               >
@@ -105,7 +110,7 @@ export default function CartDrawer() {
                   className="flex gap-3.5 p-3 rounded-2xl border border-gray-100 bg-white shadow-2xs"
                 >
                   <Link
-                    to={`/product-view/${item.id}`}
+                    href={`/product-view/${item.id}`}
                     onClick={closeCartDrawer}
                     className="w-18 h-18 rounded-xl bg-[#f5f6f5] p-1.5 shrink-0 flex items-center justify-center overflow-hidden"
                   >
@@ -120,7 +125,7 @@ export default function CartDrawer() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <Link
-                          to={`/product-view/${item.id}`}
+                          href={`/product-view/${item.id}`}
                           onClick={closeCartDrawer}
                           className="text-xs font-bold text-gray-900 hover:text-[#134e35] line-clamp-1 block"
                         >
@@ -195,7 +200,7 @@ export default function CartDrawer() {
 
             <div className="grid grid-cols-2 gap-2.5 pt-1">
               <Link
-                to="/cart"
+                href="/cart"
                 onClick={closeCartDrawer}
                 className="py-3 px-4 rounded-full border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-xs font-bold text-center transition-colors"
               >

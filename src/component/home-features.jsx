@@ -1,10 +1,12 @@
+'use client';
+
 import React, { useState } from 'react';
 import Slider from "react-slick";
 import { PiShareFat } from "react-icons/pi";
 import { BiSolidLike, BiLike, BiCart, BiSolidCart } from "react-icons/bi";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { useProducts } from '../context/ProductContext';
 import ImageLoader from './image-loader';
 import ProductSkeleton from './product-skeleton';
@@ -58,7 +60,7 @@ function HomeFeatures() {
               {featureProducts.map(item => (
                 <div className='px-3 pb-10' key={item.id}>
                   <div className='bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col h-full overflow-hidden relative group border border-transparent hover:border-gray-100'>
-                    <Link to={`/product-view/${item.id}`} state={{ product: item }} aria-label={`View details for ${item.title}`} className="absolute inset-0 z-0"></Link>
+                    <Link href={`/product-view/${item.id}`} state={{ product: item }} aria-label={`View details for ${item.title}`} className="absolute inset-0 z-0"></Link>
                     
                     <div className='aspect-[4/3] overflow-hidden bg-gray-50 relative z-10'>
                        {item.offer && (
@@ -90,7 +92,7 @@ function HomeFeatures() {
                           </button>
                         </div>
                         <Link
-                          to={`/product-view/${item.id}`}
+                          href={`/product-view/${item.id}`}
                           state={{ product: item }}
                           className="bg-black text-white text-xs font-semibold py-2.5 px-6 rounded-lg hover:bg-gray-800 transition-all transform group-hover:translate-x-1 uppercase tracking-wider"
                         >
