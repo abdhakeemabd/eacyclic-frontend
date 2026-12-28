@@ -2,7 +2,7 @@ import React from 'react';
 import HomeBanner from '@/component/home-banner';
 import HomeProduct from '@/component/home-product';
 import JsonLd from '@/components/providers/JsonLd';
-import { getServerCatalog } from '@/lib/catalog';
+import { getLiveCatalog } from '@/lib/catalog';
 import { STORE_FAQS } from '@/data/faqs';
 import {
   SITE_URL,
@@ -56,7 +56,7 @@ export const metadata = {
 };
 
 export default async function HomePage() {
-  const products = await getServerCatalog();
+  const products = await getLiveCatalog();
   const faqSchema = buildFaqJsonLd(STORE_FAQS);
   const itemListSchema = buildItemListJsonLd('Featured Products on Eacyclic', products.slice(0, 12));
 

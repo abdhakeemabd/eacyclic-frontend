@@ -116,13 +116,15 @@ import storageBagImage1 from '../assets/images/product/diawan-mart/4.jpeg';
 import markerPenImage from '../assets/images/product/diawan-mart/6.jpeg';
 import cerealDispenserImage from '../assets/images/product/diawan-mart/7.jpeg';
 import drawerOrganizerImage from '../assets/images/product/diawan-mart/9.jpeg';
-import kidsProjectorImage from '../assets/images/product/diawan-mart/10.jpeg';
-import ledFlashlightImage from '../assets/images/product/diawan-mart/11.jpeg';
+import kidsProjectorImage from '../assets/images/product/diawan-mart/11.jpeg';
+import ledFlashlightImage from '../assets/images/product/diawan-mart/10.jpeg';
+// IDs below MUST equal the product IDs in the Django database: this list is the
+// fallback when the API is unreachable, so a mismatch produces broken links.
 export const PRODUCT_DATA_VERSION = 'v2.0.3';
 
 export const products = [
     {
-        id: "29",
+        id: "1",
         title: 'Rajabi Homemade Poora Podi',
         category: 'Grocery',
         content: 'Traditional South Indian Spice Blend',
@@ -145,7 +147,7 @@ export const products = [
         subContent: "Homemade Taste | No Preservatives | Traditional Recipe"
     },
     {
-        id: "30",
+        id: "2",
         title: 'Teak Elegance Upholstered Dining Chair',
         category: 'Furniture',
         content: 'Premium Akeshya Edition Dining Chair',
@@ -168,7 +170,7 @@ export const products = [
         subContent: "Akeshya Edition | Solid Teak | Modern Comfort"
     },
     {
-        id: "31",
+        id: "3",
         title: 'Akeshiya 6-Seater Glass Top Dining Table',
         category: 'Furniture',
         content: 'Premium Solid Wood with Elegant Glass Top',
@@ -191,7 +193,7 @@ export const products = [
         subContent: "6-Seater Capacity | Tempered Glass Top | Solid Wood Base"
     },
     {
-        id: "32",
+        id: "4",
         title: 'Aakeshya Upholstered Wooden Bed',
         category: 'Furniture',
         content: 'Solid Wood Bed with Cushioned Headboard',
@@ -222,7 +224,7 @@ export const products = [
         subContent: "Solid Wood Frame | Tufted Upholstered Headboard | Available in 2 Sizes & 2 Finishes"
     },
     {
-        id: "36",
+        id: "8",
         title: 'Plain X Wooden Dining Chair',
         category: 'Furniture',
         content: 'Solid Wood | Cross-Back Design | Rich Wood Tone',
@@ -245,7 +247,7 @@ export const products = [
         subContent: "Solid Wood Frame | Cross-back Support | Ergonomic Seating"
     },
     {
-        id: "37",
+        id: "9",
         title: 'Plain X Wooden Dining Chair (Akeshya Wood Edition)',
         category: 'Furniture',
         content: 'Solid Wood | Cross-Back Design | Premium Finish',
@@ -268,7 +270,7 @@ export const products = [
         subContent: "Premium Akeshya Wood | Durable Structure | Stylish Design"
     },
     {
-        id: "38",
+        id: "10",
         title: 'Aakeshya 4-Door Wooden Wardrobe (Akeshya Wood)',
         category: 'Furniture',
         content: '4-Door | Solid Akeshya Wood | Spacious Internal Storage',
@@ -291,7 +293,7 @@ export const products = [
         subContent: "Solid Wood Constuction | 4-Door Design | Ample Storage"
     },
     {
-        id: "39",
+        id: "11",
         title: 'COBRA ROMANCE',
         category: 'Health & Wellness',
         content: 'Strategy: Dark Luxury Aesthetics + Clinical Trust Triggers',
@@ -314,7 +316,7 @@ export const products = [
         subContent: "Cobra Romance is a premium Ayurvedic vitality formula crafted to enhance stamina, confidence, and deep romantic connection naturally. Powered by advanced Thanthu Paka extraction, it delivers faster absorption and long-lasting results without harmful chemicals or side effects."
     },
     {
-        id: "40",
+        id: "12",
         title: 'Industrial Metal Chair',
         category: 'Furniture',
         content: 'Durable metal construction with ergonomic design',
@@ -337,7 +339,7 @@ export const products = [
         subContent: "Metal Frame | Rust Resistant | Stackable"
     },
     {
-        id: "41",
+        id: "13",
         title: 'Curva Teak Wooden Sofa Set (3-Seater)',
         category: 'Furniture',
         content: '3-Seater | Premium Teak Wood | Ergonomic Design',
@@ -360,7 +362,7 @@ export const products = [
         subContent: "Premium Teak Wood | Curved Slatted Back | Durable Frame"
     },
     {
-        id: "42",
+        id: "14",
         title: 'Regal Comfort L-Shape Sofa Set',
         category: 'Furniture',
         content: 'L-Shape Design | Premium Upholstery | High-Density Cushioning',
@@ -383,7 +385,7 @@ export const products = [
         subContent: "L-Shape Design | Premium Upholstery | Wooden Base Detailing"
     },
     {
-        id: "43",
+        id: "15",
         title: 'Emerald Grace Embroidered Salwar Suit Set',
         category: 'Fashion',
         content: 'Elegant Teal Salwar Suit | 3-Piece & 2-Piece Options Available',
@@ -406,7 +408,7 @@ export const products = [
         subContent: "3-Piece MRP ₹1450, SRP ₹999 | 2-Piece MRP ₹550, SRP ₹330 | Embroidered Design | Premium Fabric"
     },
     {
-        id: "44",
+        id: "16",
         title: 'Ruby Grace Embroidered Salwar Set',
         category: 'Fashion',
         content: 'Ruby Grace Embroidered Salwar Set 2-Piece Options Available',
@@ -427,7 +429,7 @@ export const products = [
         description: "Step into elegance with the Ruby Grace Embroidered Salwar Set. This stunning red kurta features delicate golden embroidery on the neckline, sleeves, and hem, adding a rich traditional charm. Paired with matching straight-fit pants and a coordinated dupatta, this set is perfect for festive occasions, family gatherings, and celebrations. Crafted from soft, breathable fabric, it ensures comfort while keeping your look graceful and classy."
     },
     {
-        id: "45",
+        id: "17",
         title: 'Plum Petal Printed Salwar Set',
         category: 'Fashion',
         content: 'Plum Petal Printed Salwar Set 2-Piece Options Available',
@@ -448,7 +450,7 @@ export const products = [
         description: "Add a touch of graceful charm to your everyday ethnic style with the Plum Petal Printed Salwar Set. Designed in a rich plum shade, this elegant kurta features delicate floral-inspired prints throughout, offering a perfect blend of tradition and modern simplicity. Paired with matching straight-fit pants and a soft, lightweight dupatta, this set ensures both comfort and effortless style. Ideal for casual outings, office wear, and small gatherings."
     },
     {
-        id: "46",
+        id: "18",
         title: 'Butterfly Wall Plug Anchor',
         category: 'Hardware',
         content: 'Butterfly Wall Plug Anchor (Plastic Hollow Wall Anchor) – 32×10mm, Heavy-Duty Fixing Plug',
@@ -469,7 +471,7 @@ export const products = [
         description: "The Butterfly Wall Plug Anchor is a strong and reliable fixing solution designed for hollow walls such as plywood, gypsum boards, MDF, and hollow doors. Its unique butterfly-wing design expands behind the surface when the screw is tightened, providing a firm grip and preventing slipping or loosening. Made from high-quality durable plastic, this wall plug ensures secure mounting for lightweight to medium-weight items like shelves, curtain rods, frames, clocks, and decorative fixtures."
     },
     {
-        id: "47",
+        id: "19",
         title: 'Foldable Ironing Table!',
         category: 'Furniture',
         content: 'Wall-Mountable Foldable Iron Table | Space-Saving Design',
@@ -490,7 +492,7 @@ export const products = [
         description: " Our wall-mountable foldable ironing table is perfect for both homes and beauty parlors Table Size: 1220mm × 420mm Materials Used: 16mm high-quality plywood Ebco 300mm anti-corrosion table bracket Key Features: Foldable space-saving design / Can be folded away to save space Strong and stable triangle bracket (Ebco) Easy to install without any professional help Available in 3 beautiful colors Can be customized as a study table, kitchen table, or laptop desk based on customer preference Free delivery + fitting up to 20 km!"
     },
     {
-        id: "48",
+        id: "20",
         title: 'Naco ABC Malt Powder',
         category: 'Health & Wellness',
         content: 'Energy and health in one glass',
@@ -511,7 +513,7 @@ export const products = [
         description: "Do you feel tired every day? Are your children getting complete nutrition? Energy and health in one glass Naco ABC Malt Powder Suitable for both children and adults Taste and nutrition together Provides daily essential nutrition Easy to prepare Delicious and healthy choice"
     },
     {
-        id: "49",
+        id: "21",
         title: 'Changalam Paranda Thailam (Herbal Pain Relief Oil)',
         category: 'Health & Wellness',
         content: 'Traditional Ayurvedic herbal oil for pain relief',
@@ -532,7 +534,7 @@ export const products = [
         description: "Changalam Paranda Thailam is a traditional Ayurvedic herbal oil made from natural medicinal plants, especially Changalam Paranda (Cissus quadrangularis). It is known for its powerful pain-relieving and healing properties. This oil helps reduce joint pain, muscle pain, and bone-related discomfort. Regular use supports faster recovery from injuries and improves mobility. | 100ml"
     },
     {
-        id: "50",
+        id: "22",
         title: 'Ojeenam Foods Sweet Potato Powder',
         category: 'Health & Wellness',
         content: 'Ojeenam Foods Sweet Potato Powder',
@@ -553,7 +555,7 @@ export const products = [
         description: "Ojeenam Foods Sweet Potato Powder is a natural and nutritious food supplement specially prepared for babies and toddlers. Made from carefully selected sweet potatoes, this powder is rich in fiber, vitamins, and essential nutrients that support healthy growth and development.It is easy to digest and can be prepared quickly as a smooth porridge. Ideal for introducing solid foods to your little one, it helps provide natural energy and supports overall immunity."
     },
     {
-        id: "51",
+        id: "23",
         title: 'Ojeenam Foods Hungry Baby Kunnankaya Powder',
         category: 'Health & Wellness',
         content: 'Ojeenam Foods Hungry Baby Kunnankaya Powder',
@@ -574,7 +576,7 @@ export const products = [
         description: "Ojeenam Foods Hungry Baby Kunnankaya Powder is a wholesome and nutritious baby food made from premium quality raw banana (Kunnankaya). It helps improve digestion, boost immunity, and nourish growing babies naturally.This powder is rich in natural carbohydrates, fiber, and essential nutrients that support healthy weight gain and energy levels. Easy to prepare and gentle on tiny tummies."
     },
     {
-        id: "52",
+        id: "24",
         title: 'Ojeenam Foods Hungry Baby Healthmix Powder (250g)',
         category: 'Health & Wellness',
         content: 'Ojeenam Foods Hungry Baby Healthmix Powder (250g)',
@@ -595,7 +597,7 @@ export const products = [
         description: "Ojeenam Foods Hungry Baby Healthmix Powder is a nutrient-rich blend specially designed to provide complete nourishment for babies and toddlers. Packed with natural ingredients, it offers high protein content and essential nutrients needed for healthy development.This health mix supports digestion, boosts natural energy, and helps maintain overall wellness. A perfect daily nutrition choice for growing babies."
     },
     {
-        id: "53",
+        id: "25",
         title: 'Ojeenam Foods Hungry Baby Sprouted Ragi Powder',
         category: 'Health & Wellness',
         content: 'Ojeenam Foods Hungry Baby Sprouted Ragi Powder',
@@ -616,7 +618,7 @@ export const products = [
         description: "Ojeenam Foods Hungry Baby Sprouted Ragi Powder is a wholesome and nutritious baby food made from carefully selected sprouted ragi. Rich in iron and essential nutrients, it supports healthy growth and improves digestion in babies. The sprouting process enhances nutrient absorption, making it an ideal choice for your little one’s healthy start. Perfect for preparing smooth, tasty porridge for babies."
     },
     {
-        id: "54",
+        id: "26",
         title: 'Ojeenam Foods Hungry Baby Navara Banana Mix',
         category: 'Health & Wellness',
         content: 'Ojeenam Foods Hungry Baby Navara Banana Mix',
@@ -637,7 +639,7 @@ export const products = [
         description: "Ojeenam Foods Hungry Baby Navara Banana Mix is a nutritious blend specially crafted for babies. Made with Navara rice and natural banana, this mix supports digestive health and helps boost the immune system. It is protein-rich and provides essential nutrients required for healthy development. A tasty and nourishing meal option for growing babies."
     },
     {
-        id: "55",
+        id: "27",
         title: 'Ojeenam Foods Hungry Baby Navara Rice Powder',
         category: 'Health & Wellness',
         content: 'Ojeenam Foods Hungry Baby Navara Rice Powder',
@@ -658,7 +660,7 @@ export const products = [
         description: "Ojeenam Foods Hungry Baby Navara Rice Powder is made from premium quality Navara rice, known for its high nutritional value. It is rich in fiber and iron, helping support weight gain and overall growth in babies. This easily digestible rice powder ensures healthy nutrition in every scoop and makes a perfect first food for infants."
     },
     {
-        id: "56",
+        id: "28",
         title: 'Pancha Loha polished chains (24 inch)',
         category: 'Traditional Jewellery',
         content: 'Pancha Loha polished chains (24 inch)',
@@ -679,7 +681,7 @@ export const products = [
         description: "Pancha Loha is a traditional alloy made from five metals and is widely used in spiritual jewellery and temple ornaments. This chain is ideal for wearing with pendants, especially religious or astrological pendants, making it perfect for daily wear as well as special occasions."
     },
     {
-        id: "57",
+        id: "29",
         title: 'Pancha Loha Polished Designer Chain – 30 Inch',
         category: 'Traditional Jewellery',
         content: 'Pancha Loha Polished Designer Chain – 30 Inch',
@@ -700,7 +702,7 @@ export const products = [
         description: "Add a touch of traditional elegance with this beautifully crafted Pancha Loha polished designer chain. Made from the sacred five-metal alloy known as Pancha Loha, this chain carries both cultural significance and stylish appeal. The chain features a detailed link pattern with a rich gold-polished finish that gives it a premium look. Its 24-inch length makes it perfect for wearing alone or pairing with pendants, especially spiritual or traditional pendants."
     },
     {
-        id: "58",
+        id: "30",
         title: 'Pancha Loha Polished Ring – Traditional Sacred Ring (Classic Set, Size 2.2)',
         category: 'Traditional Jewellery',
         content: 'Pancha Loha Polished Ring – Traditional Sacred Ring (Classic Set, Size 2.2)',
@@ -721,7 +723,8 @@ export const products = [
         description: "Experience the spiritual and traditional essence of Indian craftsmanship with this Pancha Loha Polished Ring Set. Crafted from the sacred alloy known as Pancha Loha (five-metal blend), these rings symbolize balance, positivity, and spiritual harmony."
     },
     {
-        id: "59",
+        id: "31",
+        isActive: false, // removed from the live database
         title: 'Pancha Loha Polished Ring – Traditional Sacred Ring (Premium Design Set, Size 2.2)',
         category: 'Traditional Jewellery',
         content: 'Pancha Loha Polished Ring – Traditional Sacred Ring (Premium Design Set, Size 2.2)',
@@ -742,7 +745,7 @@ export const products = [
         description: "Experience the spiritual and traditional essence of Indian craftsmanship with this Pancha Loha Polished Ring Set. Crafted from the sacred alloy known as Pancha Loha (five-metal blend), these rings symbolize balance, positivity, and spiritual harmony."
     },
     {
-        id: "60",
+        id: "32",
         title: 'Pancha Loha Polished Designer Bangle – Traditional Center Bead Design (Pair)',
         category: 'Traditional Jewellery',
         content: 'Pancha Loha Polished Designer Bangle – Traditional Center Bead Design (Pair)',
@@ -763,7 +766,7 @@ export const products = [
         description: "Enhance your traditional look with this Pancha Loha Polished Designer Bangle Pair, crafted with a beautiful center bead motif and classic textured pattern. Made from the sacred Pancha Loha (five-metal alloy), this bangle combines traditional craftsmanship with a rich golden polished finish."
     },
     {
-        id: "61",
+        id: "33",
         title: "Pancha Loha Polished Heart & Ring Pattern Chain – Elegant Long Design",
         category: "Traditional Jewellery",
         content: "Pancha Loha Polished Heart & Ring Pattern Chain – Elegant Long Design",
@@ -784,7 +787,7 @@ export const products = [
         description: "This Pancha Loha Polished Chain features a unique combination of heart and circular motifs, giving it a stylish and elegant appeal. Made from the traditional five-metal alloy, it offers both cultural value and modern charm. Perfect for pairing with ethnic and casual outfits."
     },
     {
-        id: "62",
+        id: "34",
         title: 'Neem Soap',
         category: 'Soap',
         content: 'Its antibacterial and antimicrobial properties would help purify the skin.',
@@ -805,7 +808,7 @@ export const products = [
         description: "Neem soap offers numerous benefits for skincare, including its antimicrobial, anti-inflammatory, and antioxidant properties. It can be used to cleanse, soothe, and moisturize the skin, making it a valuable addition to any skincare routine."
     },
     {
-        id: "63",
+        id: "35",
         title: 'Muradh Long Lasting Perfume 10 ml',
         category: 'Perfumes',
         content: 'Korean Sweet Touch',
@@ -826,7 +829,7 @@ export const products = [
         description: "A smooth fragrance with a subtle Korean-inspired touch."
     },
     {
-        id: "64",
+        id: "36",
         title: 'Shadow Long Lasting Perfume 35 ml',
         category: 'Perfumes',
         content: 'Light fruit touch',
@@ -847,7 +850,7 @@ export const products = [
         description: "A rich floral fragrance with an executive and premium character."
     },
     {
-        id: "65",
+        id: "37",
         title: 'Refresh Sample Perfume 35 ml',
         category: 'Perfumes',
         content: 'Light Fruity touch',
@@ -868,7 +871,7 @@ export const products = [
         description: "Refresh 35 ml sample bottle with a light, fruity scent made for trying out daily wear or keeping in a travel bag."
     },
     {
-        id: "66",
+        id: "38",
         title: 'Emarati - Bold Oriental Perfume 10 ml',
         category: 'Perfumes',
         content: 'Oudh Touch',
@@ -889,7 +892,7 @@ export const products = [
         description: "A bold oriental fragrance with a classic oudh touch."
     },
     {
-        id: "67",
+        id: "39",
         title: 'Identity - light and pleasant Perfume 10 ml',
         category: 'Perfumes',
         content: 'Light and pleasant Perfume',
@@ -910,7 +913,7 @@ export const products = [
         description: "A light and pleasant fragrance inspired by Marj."
     },
     {
-        id: "68",
+        id: "40",
         title: 'Refresh - fresh fruity Perfume 10 ml',
         category: 'Perfumes',
         content: 'Fresh fruity Perfume',
@@ -931,7 +934,7 @@ export const products = [
         description: "Compact 10 ml pocket size of Refresh perfume, offering a bright fruity fragrance that fits easily in a pocket or handbag."
     },
     {
-        id: "69",
+        id: "41",
         title: 'Refresh - fresh fruity Perfume 100 ml',
         category: 'Perfumes',
         content: 'Light Fruity touch',
@@ -952,7 +955,7 @@ export const products = [
         description: "Full-size 100 ml bottle of Refresh perfume with a light, crisp fruity scent suited for regular home and office use."
     },
     {
-        id: "70",
+        id: "42",
         title: "Pawpetals Wall Hanging Planter with Artificial Plant – Modern Decorative Design",
         category: "Home Decor",
         content: "Stylish Wall Hanging Planter",
@@ -973,7 +976,7 @@ export const products = [
         description: "Enhance your living space with this Pawpetals Wall Hanging Planter featuring a beautifully designed metal frame and a lush artificial plant. Perfect for adding a touch of greenery without maintenance, this stylish decor piece blends seamlessly with modern interiors, making it ideal for living rooms, bedrooms, or office spaces."
     },
     {
-        id: "71",
+        id: "43",
         title: "Pawpetals 3ft Artificial Alocasia Plant – 18 Leaves Premium Design",
         category: "Home Decor",
         content: "Artificial Alocasia Plant",
@@ -995,7 +998,7 @@ export const products = [
         description: "Bring a refreshing natural touch to your home with this Pawpetals 3ft Artificial Alocasia Plant featuring 18 beautifully crafted leaves with fine detailing. Made from premium quality PP material, this plant offers a realistic look without any maintenance. Perfect for living rooms, offices, or indoor decor setups."
     },
     {
-        id: "72",
+        id: "44",
         title: "Pawpetals 6ft Big Artificial Bird of Paradise Plant – Premium Realistic Tree",
         category: "Home Decor",
         content: "Large Artificial Bird of Paradise Plant",
@@ -1017,7 +1020,7 @@ export const products = [
         description: "Transform your space with this Pawpetals 6ft Big Artificial Bird of Paradise Plant, designed to bring a bold tropical vibe to any interior. Crafted with premium quality materials, this realistic tree plant features large, lifelike leaves that add elegance and freshness without any maintenance. Ideal for living rooms, offices, and modern decor setups."
     },
     {
-        id: "73",
+        id: "45",
         title: "Pawpetals Artificial Tabletop Plants with Pot – Compact Desk & Shelf Decor",
         category: "Home Decor",
         content: "Mini Tabletop Artificial Plant",
@@ -1039,7 +1042,7 @@ export const products = [
         description: "Add a touch of greenery to your workspace or home with this Pawpetals Artificial Tabletop Plant. Designed for desks, shelves, and small spaces, this compact plant comes with a stylish pot and realistic detailing. Made from quality materials, it offers a fresh and elegant look without any maintenance."
     },
     {
-        id: "74",
+        id: "46",
         title: "Pawpetals Artificial Begonia Plant with Pot – Shelf & Workspace Decor",
         category: "Home Decor",
         content: "Artificial Begonia Plant",
@@ -1061,7 +1064,7 @@ export const products = [
         description: "Upgrade your interior decor with this Pawpetals Artificial Begonia Plant, designed with vibrant and realistic leaves just like the picture. Ideal for shelves, desks, and workspace settings, it comes with a stylish pot and requires no maintenance, making it a perfect hassle-free decor choice."
     },
     {
-        id: "75",
+        id: "47",
         title: "9 In 1 Electric Spin Scrubber /Electric Spin Cleaning Brush",
         category: "Home Appliances",
         content: "9-in-1 Multi-Functional Electric Spin Scrubber",
@@ -1083,7 +1086,7 @@ export const products = [
         description: "The 9-in-1 Electric Spin Scrubber is the ultimate cleaning tool for your home. Featuring dual speed settings and nine replaceable heads, it effortlessly tackles dirt and grime on floors, tiles, bathrooms, and more. The cordless, rechargeable design with an extendable handle ensures you can reach every corner without strain. Experience a deeper clean with less effort."
     },
     {
-        id: "76",
+        id: "48",
         title: "Zeyra Enterprises 10-Pack Heavy Duty Adhesive Wall Hooks",
         category: "Home Utilities",
         content: "10-Pack Heavy Duty Adhesive Wall Hooks",
@@ -1105,7 +1108,7 @@ export const products = [
         description: "Zeyra Enterprises 10-Pack Heavy Duty Adhesive Wall Hooks are designed for maximum strength and versatility. Made from high-quality stainless steel and PVC, these transparent hooks are waterproof and oilproof, making them ideal for bathrooms, kitchens, shower doors, and outdoor use. Easy to install without drilling, they provide a reliable solution for organizing your home utility items."
     },
     {
-        id: "77",
+        id: "49",
         title: "Laundry Pods / Cloth Stain Removing Pods (Deep Clean Pack)",
         category: "Home Utilities",
         content: "Concentrated laundry pods and cloth stain removing capsules with fresh fragrance",
@@ -1123,7 +1126,7 @@ export const products = [
         description: "5 in 1 Laundry Pods for deep cleaning and tough cloth stain removal. These easy-dissolve washing machine detergent capsules combine stain remover, fabric softener, and long-lasting fresh fragrance in every wash."
     },
     {
-        id: "78",
+        id: "50",
         title: "Laundry Pods / Cloth Stain Removing Pods (5-in-1 Compact Pack)",
         category: "Home Utilities",
         content: "5 in 1 Laundry Pods for effective stain removal and fresh fragrance",
@@ -1145,7 +1148,7 @@ export const products = [
         description: "High-quality 5 in 1 laundry pods designed for powerful stain removal, fabric care, and long-lasting freshness. Easy to use and perfect for all types of washing machines."
     },
     {
-        id: "79",
+        id: "51",
         title: "66L Storage Bag Box / Cloth Organizer",
         category: "Home Utilities",
         content: "66 Litre foldable storage box for clothes, blankets, and toys",
@@ -1167,7 +1170,7 @@ export const products = [
         description: "Spacious 66L storage organizer made with durable Oxford fabric and a strong steel frame. Perfect for storing clothes, blankets, toys, and more. Foldable design makes it easy to store when not in use."
     },
     {
-        id: "80",
+        id: "52",
         title: "Fabric Storage Basket / Oxford Cloth Storage Box",
         category: "Home Utilities",
         content: "26 Litre foldable fabric storage box for clothes, jeans, and wardrobe organization",
@@ -1189,7 +1192,7 @@ export const products = [
         description: "Foldable fabric storage basket made with durable Oxford cloth and a strong steel frame. Perfect for organizing clothes, jeans, and wardrobe essentials. Compact 26L design with a stylish printed finish, easy to store when not in use."
     },
     {
-        id: "81",
+        id: "53",
         title: "48 Pcs Double Side Marker Pen Set / Art Markers",
         category: "Stationery & Art Supplies",
         content: "48 pcs dual tip alcohol marker pens for sketching, drawing, and calligraphy",
@@ -1211,7 +1214,7 @@ export const products = [
         description: "Professional 48 pcs dual-tip marker pen set designed for artists, students, and hobbyists. Features high-quality alcohol-based ink for smooth application, vibrant colors, and quick drying. Ideal for sketching, coloring, calligraphy, and creative artwork."
     },
     {
-        id: "82",
+        id: "54",
         title: "6 Slot Cereal Dispenser / Wall Mount Storage Container",
         category: "Home Utilities",
         content: "6-grid wall-mounted dry food dispenser for cereals, rice, pulses, and grains",
@@ -1233,7 +1236,7 @@ export const products = [
         description: "Multifunctional 6-slot cereal and grain dispenser designed for convenient kitchen storage. Features a wall-mounted, space-saving design with easy dispensing buttons for each compartment. Keeps dry food items fresh, organized, and easily accessible."
     },
     {
-        id: "83",
+        id: "55",
         title: "6 Cell Drawer Organiser / Wall Mount Socks Organizer for Wardrobe, Underwear, Ties, Socks, Data Cable, Spices .",
         category: "Home Utilities",
         content: "Multifunctional 6-grid punch-free wall mount organizer for undergarments, socks, and small items",
@@ -1255,7 +1258,7 @@ export const products = [
         description: "Versatile 6-cell drawer and wall-mount organizer designed to keep your wardrobe and space tidy. Features a punch-free installation and 6 grids perfect for storing undergarments, lingerie, socks, ties, data cables, or even spices. A space-saving and multifunctional storage holder."
     },
     {
-        id: "84",
+        id: "56",
         title: "2-in-1 Kids Projector Flashlight Toy with Image Slides",
         category: "Kids & Toys",
         content: "Fun 2-in-1 projector flashlight toy for kids with multiple image slides and soft light",
@@ -1278,7 +1281,7 @@ export const products = [
         description: "A fun and educational 2-in-1 kids projector flashlight toy that works as both a flashlight and mini projector. Comes with multiple image slide discs featuring fun themes like animals and space. Designed to be lightweight, safe, and easy for kids to use. Perfect for storytelling, bedtime fun, and gifting."
     },
     {
-        id: "85",
+        id: "57",
         title: "Super Bright Rechargeable LED Flashlight with Digital Display Light",
         category: "Home Utilities",
         content: "High-intensity rechargeable LED flashlight with 4 modes, COB side light, and battery display",

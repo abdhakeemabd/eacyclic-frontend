@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { cartAPI } from '../utils/api';
 import { useUser } from './UserContext';
 import { pushToast } from '../utils/feedbackBus';
+import { repairSavedItemIds } from '@/lib/catalog';
 
 const CartContext = createContext();
 
@@ -19,13 +20,13 @@ export const CartProvider = ({ children }) => {
   useEffect(() => {
     try {
       const savedCart = localStorage.getItem('cart');
-      if (savedCart) setCart(JSON.parse(savedCart));
+      if (savedCart) setCart(repairSavedItemIds(JSON.parse(savedCart)));
     } catch (e) {
       console.error('Failed to load cart from localStorage:', e);
     }
     try {
       const savedLikes = localStorage.getItem('likes');
-      if (savedLikes) setLikes(JSON.parse(savedLikes));
+      if (savedLikes) setLikes(repairSavedItemIds(JSON.parse(savedLikes)));
     } catch (e) {
       console.error('Failed to load likes from localStorage:', e);
     }
@@ -194,7 +195,7 @@ export const CartProvider = ({ children }) => {
     const normalizedItems = [];
 
     for (const item of orderItems) {
-      const productObj = {
+      const [productObj] = repairSavedItemIds([{
         id: item.product_id || `reorder-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         title: item.product_name,
         name: item.product_name,
@@ -204,7 +205,7 @@ export const CartProvider = ({ children }) => {
         image: item.product_image || item.image_url || item.image || '',
         selectedSize: item.selected_size || '',
         selectedColor: item.selected_color || '',
-      };
+      }]);
       const qty = Math.max(1, parseInt(item.quantity || 1, 10));
       await addToCart(productObj, qty, {
         selectedSize: productObj.selectedSize,

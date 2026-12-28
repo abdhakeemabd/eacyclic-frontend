@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Products from '@/component/products';
 import JsonLd from '@/components/providers/JsonLd';
-import { getServerCatalog, getCategoriesFromProducts, getLocalCatalog } from '@/lib/catalog';
+import { getLiveCatalog, getCategoriesFromProducts } from '@/lib/catalog';
 import {
   SITE_URL,
   DEFAULT_IMAGE,
@@ -16,14 +16,14 @@ export const revalidate = 1800;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  const localProducts = getLocalCatalog();
-  const categories = getCategoriesFromProducts(localProducts);
+  const products = await getLiveCatalog();
+  const categories = getCategoriesFromProducts(products);
   return categories.map((cat) => ({ slug: cat.slug }));
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const products = await getServerCatalog();
+  const products = await getLiveCatalog();
   const categories = getCategoriesFromProducts(products);
   const category = categories.find((c) => c.slug === decodeURIComponent(slug).toLowerCase());
 
@@ -77,7 +77,7 @@ export async function generateMetadata({ params }) {
 
 export default async function CategoryPage({ params }) {
   const { slug } = await params;
-  const products = await getServerCatalog();
+  const products = await getLiveCatalog();
   const categories = getCategoriesFromProducts(products);
   const category = categories.find((c) => c.slug === decodeURIComponent(slug).toLowerCase());
 

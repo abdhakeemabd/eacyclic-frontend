@@ -74,6 +74,8 @@ function AdminProductEditor() {
     title: '',
     brand: '',
     gtin: '',
+    seller_name: '',
+    country_of_origin: '',
     description: '',
     price: '',
     oldPrice: '',
@@ -133,6 +135,8 @@ function AdminProductEditor() {
             title: found.title || found.name || '',
             brand: found.brand || '',
             gtin: found.gtin || '',
+            seller_name: found.seller_name || '',
+            country_of_origin: found.country_of_origin || '',
             description: found.description || found.content || '',
             price: existingPrice,
             oldPrice: existingMrp !== '' ? existingMrp : (existingPrice ? Math.round(Number(existingPrice) * 1.2) : ''),
@@ -526,6 +530,8 @@ function AdminProductEditor() {
         title: formData.title.trim(),
         brand: (formData.brand || '').trim(),
         gtin: (formData.gtin || '').trim(),
+        seller_name: (formData.seller_name || '').trim(),
+        country_of_origin: (formData.country_of_origin || '').trim(),
         description: formData.description || '',
         price: baseSellingPrice,
         offerPrice: baseSellingPrice,
@@ -1424,6 +1430,30 @@ function AdminProductEditor() {
                     onChange={(e) => setFormData({ ...formData, gtin: e.target.value })}
                     className="w-full px-3 py-2 bg-background border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground text-sm outline-none"
                     placeholder="EAN / UPC / GTIN-13 digits"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-muted-foreground mb-1 block">
+                    Seller Name (shown to shoppers)
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.seller_name}
+                    onChange={(e) => setFormData({ ...formData, seller_name: e.target.value })}
+                    className="w-full px-3 py-2 bg-background border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground text-sm outline-none"
+                    placeholder="Business that ships this product"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-muted-foreground mb-1 block">
+                    Country of Origin (shown to shoppers)
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.country_of_origin}
+                    onChange={(e) => setFormData({ ...formData, country_of_origin: e.target.value })}
+                    className="w-full px-3 py-2 bg-background border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground text-sm outline-none"
+                    placeholder="e.g. India"
                   />
                 </div>
               </div>
