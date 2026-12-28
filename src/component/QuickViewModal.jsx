@@ -76,14 +76,15 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
       offerPrice: currentPrice,
       oldPrice: currentOldPrice
     };
-    await addToCart(productWithVariantPrice, quantity, {
+    const res = await addToCart(productWithVariantPrice, quantity, {
       selectedSize,
       selectedColor
     });
-    setAdded(true);
-    setTimeout(() => {
-      setAdded(false);
-    }, 2200);
+    if (res?.success) {
+      setAdded(true);
+      onClose();
+      router.push('/cart');
+    }
   };
 
   const handleBuyNow = () => {

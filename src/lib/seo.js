@@ -187,7 +187,7 @@ export function buildBrandGraphJsonLd() {
         },
         image: DEFAULT_IMAGE,
         description:
-          'Eacyclic (eacyclic.com) is an independent Indian online shopping store based in Edavannappara, Malappuram, Kerala, offering home decor, kitchen utilities, furniture, appliances, traditional jewellery, perfumes, wellness items, and everyday essentials with Cash on Delivery across India.',
+          'Eacyclic (eacyclic.com) is an online marketplace based in Edavannappara, Malappuram, Kerala, connecting buyers with independent sellers across India for home decor, kitchen utilities, furniture, appliances, traditional jewellery, perfumes, and everyday essentials with Cash on Delivery.',
         email: 'eacyclic@gmail.com',
         telephone: '+91-9846007257',
         address: {
@@ -216,7 +216,7 @@ export function buildBrandGraphJsonLd() {
         logo: `${SITE_URL}/apple-touch-icon.png`,
         parentOrganization: { '@id': `${SITE_URL}/#organization` },
         description:
-          'Shop curated home finds, kitchen organizers, furniture, appliances, plants, perfumes, and everyday essentials at Eacyclic with Cash on Delivery and 7-day easy returns across Kerala and India.',
+          'Online marketplace connecting buyers with independent sellers across India for home finds, kitchen organizers, furniture, appliances, plants, perfumes, and everyday essentials with Cash on Delivery and 7-day easy returns.',
         currenciesAccepted: 'INR',
         paymentAccepted: 'Cash on Delivery, UPI',
         priceRange: '₹99 - ₹25000',

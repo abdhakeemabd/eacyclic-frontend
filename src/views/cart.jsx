@@ -60,7 +60,7 @@ function Cart() {
   }
 
   return (
-    <section className="py-10 sm:py-14 bg-[#fbf9f6] min-h-screen">
+    <section className="py-10 pb-28 md:py-14 md:pb-14 bg-[#fbf9f6] min-h-screen">
       <div className="container mx-auto px-6 sm:px-8 lg:px-16 max-w-6xl">
         {/* Header */}
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">

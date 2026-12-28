@@ -242,20 +242,29 @@ export default function HomeProduct({ initialProducts = null }) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-3">
               <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#134e35]">
-                About Eacyclic
+                About Eacyclic Marketplace
               </span>
               <h2 className="text-2xl sm:text-3xl font-semibold text-[#14261c] tracking-tight leading-snug">
-                From our store in Kerala to homes across India.
+                Connecting buyers with independent sellers across India.
               </h2>
               <p className="text-xs sm:text-sm text-[#4e5b52] leading-relaxed max-w-2xl">
-                Based in Edavannappara, Malappuram, <strong>Eacyclic</strong> curates practical home utilities, furniture, decor, indoor plants, traditional jewellery, and appliances — all backed by Cash on Delivery, free doorstep shipping, and 7-day easy returns.
+                <strong>Eacyclic</strong> is an online marketplace based in Edavannappara, Malappuram, Kerala, connecting buyers with independent sellers across India — offering home utilities, furniture, decor, indoor plants, traditional jewellery, and daily essentials with Cash on Delivery and 7-day return support.
               </p>
+              <div className="pt-2">
+                <Link
+                  href="/sell"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#134e35] hover:bg-[#0e3a27] text-white text-xs font-semibold transition-colors"
+                >
+                  <span>Sell on Eacyclic</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
             </div>
 
             <div className="lg:col-span-5 grid grid-cols-3 gap-3 sm:gap-4">
               <div className="rounded-2xl bg-white border border-[#e3ebe6] p-4 text-center">
-                <div className="text-base sm:text-lg font-bold text-[#134e35]">100%</div>
-                <div className="text-[11px] text-[#5c6e61] mt-0.5">Quality Checked</div>
+                <div className="text-base sm:text-lg font-bold text-[#134e35]">Direct</div>
+                <div className="text-[11px] text-[#5c6e61] mt-0.5">Shipped by Sellers</div>
               </div>
               <div className="rounded-2xl bg-white border border-[#e3ebe6] p-4 text-center">
                 <div className="text-base sm:text-lg font-bold text-[#134e35]">COD</div>

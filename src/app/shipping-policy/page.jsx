@@ -107,7 +107,7 @@ export default function ShippingPolicyPage() {
           <div className="p-5 rounded-2xl bg-[#eaf4ee] border border-[#d6eadf] text-xs text-[#14261c] flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2 font-medium">
               <CheckCircle2 className="w-4 h-4 text-[#134e35]" />
-              Every parcel is quality-checked before dispatch.
+              Orders are shipped directly by independent sellers with live tracking.
             </span>
             <Link href="/return-policy" className="font-bold text-[#134e35] hover:underline">
               View Return Policy →

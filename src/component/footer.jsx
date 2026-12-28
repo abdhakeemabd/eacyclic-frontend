@@ -23,7 +23,7 @@ export default function Footer() {
       </section>
 
       {/* 2. Main Footer Body (Screenshot 3) */}
-      <section className="bg-white py-12 sm:py-16">
+      <section className="bg-white py-12 pb-28 md:py-16 md:pb-16">
         <div className="container mx-auto px-6 sm:px-8 lg:px-16">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
             
@@ -33,8 +33,8 @@ export default function Footer() {
                 <img src={resolveImgSrc(Logo)} alt="Eacyclic" className="h-7 sm:h-9 object-contain max-w-[140px]" />
               </Link>
               <div className="text-xs sm:text-sm text-gray-500 max-w-sm leading-relaxed">
-                <p className="font-medium text-gray-700">Eacyclic — Thoughtfully chosen. Easily delivered.</p>
-                <p className="mt-1">Good things for your everyday, from closer to home. Cash on Delivery &amp; 7-Day Easy Returns across Kerala &amp; India.</p>
+                <p className="font-medium text-gray-700">Eacyclic — Online Marketplace.</p>
+                <p className="mt-1">An online marketplace based in Malappuram, Kerala, connecting buyers with independent sellers across India. Cash on Delivery &amp; 7-day return support.</p>
                 <p className="mt-1.5 text-[11px] text-gray-400">Edavannappara, Malappuram, Kerala, India • eacyclic.com</p>
               </div>
               <div className="flex items-center gap-3 pt-1">
@@ -111,6 +111,11 @@ export default function Footer() {
               </h4>
               <ul className="space-y-2 text-xs sm:text-sm text-gray-600">
                 <li>
+                  <Link href="/sell" className="hover:text-[#134e35] transition-colors font-semibold text-[#134e35]">
+                    Sell on Eacyclic
+                  </Link>
+                </li>
+                <li>
                   <Link href="/privacy-policy" className="hover:text-[#134e35] transition-colors">
                     Privacy policy
                   </Link>
@@ -158,10 +163,22 @@ export default function Footer() {
             </div>
           </div>
 
+          {/* Consumer Protection (E-Commerce) Rules, 2020 Disclosure Placeholder */}
+          <div className="mt-10 pt-5 border-t border-gray-100 text-[11px] text-gray-500 leading-relaxed space-y-1">
+            <p>
+              <strong className="text-gray-700">Marketplace Entity Disclosure:</strong>{' '}
+              Legal Name: <em>[To be updated]</em> • Registered Office: Edavannappara, Malappuram, Kerala, India <em>[Add full street address &amp; pincode]</em> • GSTIN: <em>[To be updated]</em>
+            </p>
+            <p>
+              <strong className="text-gray-700">Grievance Officer:</strong>{' '}
+              Name: <em>[To be updated]</em> • Email: <a href="mailto:eacyclic@gmail.com" className="text-[#134e35] hover:underline">eacyclic@gmail.com</a> • Phone: <a href="tel:+919846007257" className="text-[#134e35] hover:underline">+91 98460 07257</a>
+            </p>
+          </div>
+
           {/* Copyright Line */}
-          <div className="mt-12 pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
+          <div className="mt-5 pt-5 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
             <p>© 2026 Eacyclic (eacyclic.com). All rights reserved.</p>
-            <p>Cash on Delivery • Free Shipping Across Kerala &amp; India</p>
+            <p>Online Marketplace • Cash on Delivery Across India</p>
           </div>
         </div>
       </section>

@@ -15,8 +15,10 @@ function Wishlist() {
   const router = useRouter();
 
   const handleAddToCart = async (product) => {
-    await addToCart(product, 1);
-    openCartDrawer();
+    const res = await addToCart(product, 1);
+    if (res?.success) {
+      router.push('/cart');
+    }
   };
 
   if (likes.length === 0) {

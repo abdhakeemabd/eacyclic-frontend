@@ -5,11 +5,12 @@ import { MessageSquare, X, RotateCcw, ArrowUp, ShoppingBag, Check } from 'lucide
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import ImageLoader from './image-loader';
 
 export default function AskCyWidget() {
   const pathname = usePathname() || '/';
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState('');
@@ -36,11 +37,12 @@ export default function AskCyWidget() {
   }, [messages, isOpen, isTyping]);
 
   const handleAddToCart = async (product) => {
-    await addToCart(product, 1);
-    setAddedIds((prev) => ({ ...prev, [product.id]: true }));
-    setTimeout(() => {
-      setAddedIds((prev) => ({ ...prev, [product.id]: false }));
-    }, 2000);
+    const res = await addToCart(product, 1);
+    if (res?.success) {
+      setAddedIds((prev) => ({ ...prev, [product.id]: true }));
+      setIsOpen(false);
+      router.push('/cart');
+    }
   };
 
   const handleSend = (userText) => {
@@ -125,7 +127,7 @@ export default function AskCyWidget() {
   return (
     <>
       {/* Floating Trigger Pill */}
-      <div className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-40 print:hidden">
+      <div className="fixed bottom-24 md:bottom-6 right-4 sm:right-6 z-30 print:hidden">
         <button
           onClick={() => setIsOpen(!isOpen)}
           className="flex items-center gap-2 bg-[#121c18] hover:bg-[#1c2c26] text-white px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 border border-white/10"
@@ -141,7 +143,7 @@ export default function AskCyWidget() {
 
       {/* Chat Companion Window */}
       {isOpen && (
-        <div className="fixed bottom-20 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[390px] h-[550px] max-h-[82vh] bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden z-50 animate-fadeIn font-sans print:hidden">
+        <div className="fixed bottom-24 md:bottom-20 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[390px] h-[550px] max-h-[75vh] md:max-h-[82vh] bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden z-50 animate-fadeIn font-sans print:hidden">
           
           {/* Header */}
           <div className="bg-[#121c18] text-white px-5 py-4 flex items-center justify-between border-b border-white/10">

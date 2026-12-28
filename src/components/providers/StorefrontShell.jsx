@@ -7,6 +7,7 @@ import Footer from '@/component/footer';
 import CartDrawer from '@/component/CartDrawer';
 import AskCyWidget from '@/component/AskCyWidget';
 import FloatingWhatsApp from '@/component/FloatingWhatsApp';
+import MobileBottomNav from '@/component/MobileBottomNav';
 import OTPLoginModal from '@/component/OTPLoginModal';
 import ScrollToTop from '@/component/scrool-totop';
 import GoogleAnalytics from '@/component/GoogleAnalytics';
@@ -31,6 +32,7 @@ export default function StorefrontShell({ children }) {
           <Header />
           {children}
           <Footer />
+          <MobileBottomNav />
           <CartDrawer />
           <AskCyWidget />
           <FloatingWhatsApp />

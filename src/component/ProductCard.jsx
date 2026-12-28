@@ -74,10 +74,11 @@ export default function ProductCard({ product, index = 0, priority = false, onQu
       onQuickView(product);
       return;
     }
-    await addToCart(product, 1);
-    setJustAdded(true);
-    openCartDrawer();
-    setTimeout(() => setJustAdded(false), 1800);
+    const res = await addToCart(product, 1);
+    if (res?.success) {
+      setJustAdded(true);
+      router.push('/cart');
+    }
   };
 
   const handleBuyNow = (e) => {

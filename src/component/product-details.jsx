@@ -110,9 +110,11 @@ export default function ProductDetails({ initialProduct = null }) {
       offerPrice: currentPrice,
       oldPrice: currentOldPrice
     };
-    await addToCart(productWithVariantPrice, quantity, { selectedSize, selectedColor });
-    setIsAdded(true);
-    setTimeout(() => setIsAdded(false), 6000);
+    const res = await addToCart(productWithVariantPrice, quantity, { selectedSize, selectedColor });
+    if (res?.success) {
+      setIsAdded(true);
+      router.push('/cart');
+    }
   };
 
   const handleBuyNow = () => {
