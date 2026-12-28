@@ -3,6 +3,8 @@
  * and JSON-LD structured data builders for Eacyclic (eacyclic.com).
  */
 
+import { BUSINESS_INFO } from '@/data/businessInfo';
+
 export const SITE_NAME = 'Eacyclic';
 export const SITE_URL = 'https://eacyclic.com';
 export const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;
@@ -204,7 +206,7 @@ export function buildBrandGraphJsonLd() {
         '@type': 'Organization',
         '@id': `${SITE_URL}/#organization`,
         name: 'Eacyclic',
-        legalName: 'Eacyclic Online Store',
+        ...(BUSINESS_INFO.legalName ? { legalName: BUSINESS_INFO.legalName } : {}),
         alternateName: [
           'eacyclic',
           'eacyclic.com',
@@ -317,6 +319,9 @@ export function buildProductJsonLd(product) {
     sku: `EACY-${product.id}`,
     mpn: `EACY-${product.id}`,
     ...gtinField,
+    ...(product.country_of_origin
+      ? { countryOfOrigin: { '@type': 'Country', name: product.country_of_origin } }
+      : {}),
     ...(rawBrand
       ? {
           brand: {
@@ -333,11 +338,9 @@ export function buildProductJsonLd(product) {
       itemCondition: 'https://schema.org/NewCondition',
       availability:
         stockCount > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      seller: {
-        '@type': 'Organization',
-        '@id': `${SITE_URL}/#organization`,
-        name: SITE_NAME,
-      },
+      seller: product.seller_name
+        ? { '@type': 'Organization', name: product.seller_name }
+        : { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: SITE_NAME },
       shippingDetails: {
         '@type': 'OfferShippingDetails',
         shippingDestination: {

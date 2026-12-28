@@ -3,7 +3,7 @@ import Link from 'next/link';
 import ProductBanner from '@/component/product-banner';
 import Products from '@/component/products';
 import JsonLd from '@/components/providers/JsonLd';
-import { getServerCatalog, getCategoriesFromProducts } from '@/lib/catalog';
+import { getLiveCatalog, getCategoriesFromProducts } from '@/lib/catalog';
 import {
   SITE_URL,
   DEFAULT_IMAGE,
@@ -44,7 +44,7 @@ export const metadata = {
 };
 
 export default async function ProductsPage() {
-  const products = await getServerCatalog();
+  const products = await getLiveCatalog();
   const categories = getCategoriesFromProducts(products);
 
   const breadcrumbSchema = buildBreadcrumbJsonLd([

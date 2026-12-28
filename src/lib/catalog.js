@@ -1,3 +1,4 @@
+/* global process */
 import { products as localRawProducts } from '@/data/products';
 import {
   API_BASE_URL,
@@ -179,6 +180,43 @@ export function getLocalCatalog() {
   return sortNewestFirst(normalizedLocalProducts);
 }
 
+// The bundled list used to be numbered 28 higher than the database, and those
+// links were published (e.g. /product-view/85 for product 57).
+const LEGACY_ID_OFFSET = 28;
+const LEGACY_ID_MAX = 85;
+
+/**
+ * Current product for an old, no longer valid product link. Only call this once the
+ * ID is known not to exist, so a new product that reuses the number always wins.
+ */
+export function findProductByLegacyId(id, catalog) {
+  const legacyId = Number(id);
+  if (!Number.isInteger(legacyId) || legacyId <= LEGACY_ID_OFFSET || legacyId > LEGACY_ID_MAX) {
+    return null;
+  }
+  return catalog.find((p) => String(p.id) === String(legacyId - LEGACY_ID_OFFSET)) || null;
+}
+
+/**
+ * Correct items saved in a browser (cart/wishlist) while pages carried the old IDs.
+ * Items from the live API have created_at and are already right.
+ */
+export function repairSavedItemIds(items) {
+  if (!Array.isArray(items)) return [];
+  return items.map((item) => {
+    if (!item || item.created_at) return item;
+    const match = matchLocalProduct(item, normalizedLocalProducts);
+    if (!match || String(match.id) === String(item.id)) return item;
+    return {
+      ...item,
+      id: match.id,
+      ...(item.cart_item_key
+        ? { cart_item_key: `${match.id}_${item.selectedSize || ''}_${item.selectedColor || ''}` }
+        : {}),
+    };
+  });
+}
+
 function mergeRemoteWithLocal(remoteProducts) {
   const enriched = remoteProducts.filter(isRealPublicProduct).map((fp) => {
     const matched = matchLocalProduct(fp, normalizedLocalProducts);
@@ -247,36 +285,52 @@ function mergeRemoteWithLocal(remoteProducts) {
 const CACHE_FRESH_MS = 10 * 60 * 1000; // 10 min fresh
 const CACHE_STALE_MS = 60 * 60 * 1000; // 60 min stale-while-revalidate
 let cachedCatalog = null;
+let cachedCatalogIsFallback = false;
 let cacheTimestamp = 0;
 let inFlightCatalogPromise = null;
 const productMissCache = new Map(); // id -> { value, ts }
 const MISS_TTL_MS = 5 * 60 * 1000;
+
+// The backend host sleeps when idle and needs up to a minute to wake. A build can wait
+// for it; a running server should not.
+const IS_BUILD = process.env.NEXT_PHASE === 'phase-production-build';
+const API_TIMEOUT_MS = IS_BUILD ? 60 * 1000 : 10 * 1000;
+const CATALOG_ATTEMPTS = IS_BUILD ? 2 : 1;
+
+async function fetchApi(path) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${API_BASE_URL}${path}`, {
+      signal: controller.signal,
+      next: { revalidate: 1800 },
+      headers: { Accept: 'application/json' },
+    });
+    return { status: res.status, data: res.ok ? await res.json() : null };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 async function fetchRemoteCatalogOnce() {
   if (inFlightCatalogPromise) return inFlightCatalogPromise;
 
   inFlightCatalogPromise = (async () => {
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 2500);
-      const res = await fetch(`${API_BASE_URL}/products`, {
-        signal: controller.signal,
-        next: { revalidate: 1800 },
-        headers: { Accept: 'application/json' },
-      });
-      clearTimeout(timeout);
-
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          const merged = mergeRemoteWithLocal(data);
-          cachedCatalog = merged;
-          cacheTimestamp = Date.now();
-          return merged;
+      for (let attempt = 1; attempt <= CATALOG_ATTEMPTS; attempt += 1) {
+        try {
+          const { data } = await fetchApi('/products');
+          if (Array.isArray(data) && data.length > 0) {
+            const merged = mergeRemoteWithLocal(data);
+            cachedCatalog = merged;
+            cachedCatalogIsFallback = false;
+            cacheTimestamp = Date.now();
+            return merged;
+          }
+        } catch {
+          // Backend cold start or timeout: retry, then keep existing cache or fall back
         }
       }
-    } catch {
-      // Backend cold start or timeout: keep existing cache or fall back to local catalog
     } finally {
       inFlightCatalogPromise = null;
     }
@@ -286,7 +340,8 @@ async function fetchRemoteCatalogOnce() {
     }
     const local = getLocalCatalog();
     cachedCatalog = local;
-    cacheTimestamp = Date.now() - CACHE_FRESH_MS + 60 * 1000; // retry live API in ~60s
+    cachedCatalogIsFallback = true;
+    cacheTimestamp = Date.now() - CACHE_FRESH_MS + 15 * 1000; // retry live API in ~15s
     return local;
   })();
 
@@ -315,6 +370,19 @@ export async function getServerCatalog() {
 }
 
 /**
+ * Catalog for pages that are cached (ISR). If only the bundled fallback is available on
+ * a running server this throws, so Next.js keeps serving the last good page and retries
+ * instead of overwriting it with fallback data.
+ */
+export async function getLiveCatalog() {
+  const catalog = await getServerCatalog();
+  if (cachedCatalogIsFallback && !IS_BUILD) {
+    throw new Error('Product API unavailable: keeping the last generated page.');
+  }
+  return catalog;
+}
+
+/**
  * Fetch a single product by ID for SSR product detail pages & generateMetadata.
  * Uses the cached catalog first so pages do NOT trigger duplicate API requests.
  */
@@ -333,29 +401,25 @@ export async function getServerProductById(id, preloadedCatalog = null) {
   }
 
   // Direct backend lookup only if a brand-new product is missing from the cached catalog
+  let result;
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 2500);
-    const res = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(idStr)}`, {
-      signal: controller.signal,
-      next: { revalidate: 1800 },
-      headers: { Accept: 'application/json' },
-    });
-    clearTimeout(timeout);
-
-    if (res.ok) {
-      const remote = await res.json();
-      if (remote && remote.id != null) {
-        const merged = mergeRemoteWithLocal([remote]);
-        const exact = merged.find((p) => String(p.id) === idStr);
-        if (exact && isRealPublicProduct(exact)) {
-          productMissCache.set(idStr, { value: exact, ts: Date.now() });
-          return exact;
-        }
-      }
-    }
+    result = await fetchApi(`/products/${encodeURIComponent(idStr)}`);
   } catch {
-    // Ignore network timeout and fall through to null (real 404)
+    result = { status: 0, data: null };
+  }
+
+  // An outage is not proof that the product is gone: never cache it as a 404.
+  if (result.status === 0 || result.status >= 500) {
+    if (IS_BUILD) return null;
+    throw new Error(`Product API unavailable while loading product ${idStr}.`);
+  }
+
+  if (result.data?.id != null) {
+    const exact = mergeRemoteWithLocal([result.data]).find((p) => String(p.id) === idStr);
+    if (exact) {
+      productMissCache.set(idStr, { value: exact, ts: Date.now() });
+      return exact;
+    }
   }
 
   productMissCache.set(idStr, { value: null, ts: Date.now() });

@@ -299,6 +299,13 @@ export default function ProductDetails({ initialProduct = null }) {
                 {product.description || product.content || 'Thoughtfully crafted with quality materials, designed to bring enduring comfort and function into your living spaces.'}
               </p>
 
+              {product.country_of_origin && (
+                <p className="text-xs text-gray-600">
+                  <span className="font-semibold text-gray-800">Country of origin:</span>{' '}
+                  {product.country_of_origin}
+                </p>
+              )}
+
               {/* Size / Dimension Selector (Flipkart / Amazon Style) */}
               {sizes.length > 0 && (
                 <div className="space-y-2.5 pt-1 border-t border-gray-100">
@@ -448,7 +455,7 @@ export default function ProductDetails({ initialProduct = null }) {
                     </span>
                     <div className="flex items-center gap-2">
                       <Link
-                        to="/cart"
+                        href="/cart"
                         className="px-3 py-1.5 bg-white border border-emerald-300 text-emerald-800 font-bold rounded-full hover:bg-emerald-100 transition-colors"
                       >
                         View Bag
@@ -500,8 +507,8 @@ export default function ProductDetails({ initialProduct = null }) {
                     <ShieldCheck className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="font-semibold text-gray-900">100% Genuine Quality</p>
-                    <p className="text-[11px] text-gray-500">Verified products carefully inspected</p>
+                    <p className="font-semibold text-gray-900">{product.seller_name ? `Sold by ${product.seller_name}` : 'Sold by an independent seller'}</p>
+                    <p className="text-[11px] text-gray-500">Eacyclic support helps you with any order issue</p>
                   </div>
                 </div>
               </div>

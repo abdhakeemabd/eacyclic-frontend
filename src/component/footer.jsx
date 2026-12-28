@@ -1,3 +1,4 @@
+import { BUSINESS_INFO, LEGAL_DETAILS } from '@/data/businessInfo';
 import React from 'react';
 import Link from 'next/link';
 import { FaInstagram } from 'react-icons/fa';
@@ -165,15 +166,15 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Consumer Protection (E-Commerce) Rules, 2020 Disclosure Placeholder */}
+          {/* Consumer Protection (E-Commerce) Rules, 2020 disclosure */}
           <div className="mt-10 pt-5 border-t border-gray-100 text-[11px] text-gray-500 leading-relaxed space-y-1">
             <p>
               <strong className="text-gray-700">Marketplace Entity Disclosure:</strong>{' '}
-              Legal Name: <em>[To be updated]</em> • Registered Office: Edavannappara, Malappuram, Kerala, India <em>[Add full street address &amp; pincode]</em> • GSTIN: <em>[To be updated]</em>
+              {LEGAL_DETAILS.map(([label, value]) => `${label}: ${value}`).join(' • ')}
             </p>
             <p>
-              <strong className="text-gray-700">Grievance Officer:</strong>{' '}
-              Name: <em>[To be updated]</em> • Email: <a href="mailto:eacyclic@gmail.com" className="text-[#134e35] hover:underline">eacyclic@gmail.com</a> • Phone: <a href="tel:+919846007257" className="text-[#134e35] hover:underline">+91 98460 07257</a>
+              <strong className="text-gray-700">Customer Care &amp; Grievances:</strong>{' '}
+              Email: <a href={`mailto:${BUSINESS_INFO.email}`} className="text-[#134e35] hover:underline">{BUSINESS_INFO.email}</a> • Phone: <a href={`tel:${BUSINESS_INFO.phone.replace(/\s/g, '')}`} className="text-[#134e35] hover:underline">{BUSINESS_INFO.phone}</a>
             </p>
           </div>
 

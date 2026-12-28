@@ -144,6 +144,8 @@ export const ProductProvider = ({ children, initialProducts = null }) => {
         name: sanitizeProductText(productData.name || productData.title),
         brand: sanitizeProductText(productData.brand || ''),
         gtin: String(productData.gtin || '').trim(),
+        seller_name: sanitizeProductText(productData.seller_name || ''),
+        country_of_origin: sanitizeProductText(productData.country_of_origin || ''),
         description: sanitizeProductText(productData.description || ''),
         price: rawPrice,
         old_price: parsedOld,
@@ -187,6 +189,10 @@ export const ProductProvider = ({ children, initialProducts = null }) => {
         payload.brand = sanitizeProductText(productData.brand);
       if (productData.gtin !== undefined)
         payload.gtin = String(productData.gtin).trim();
+      if (productData.seller_name !== undefined)
+        payload.seller_name = sanitizeProductText(productData.seller_name);
+      if (productData.country_of_origin !== undefined)
+        payload.country_of_origin = sanitizeProductText(productData.country_of_origin);
       if (productData.description !== undefined)
         payload.description = sanitizeProductText(productData.description);
       if (productData.price !== undefined) payload.price = parseFloat(productData.price) || 0;

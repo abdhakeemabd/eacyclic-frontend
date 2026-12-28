@@ -1,9 +1,9 @@
 import React from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import ProductDetails from '@/component/product-details';
 import RelatedProduct from '@/component/related-product';
 import JsonLd from '@/components/providers/JsonLd';
-import { getLocalCatalog, getServerCatalog, getServerProductById } from '@/lib/catalog';
+import { findProductByLegacyId, getLiveCatalog, getServerProductById } from '@/lib/catalog';
 import {
   SITE_URL,
   toAbsoluteUrl,
@@ -17,8 +17,8 @@ export const revalidate = 1800;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  const localProducts = getLocalCatalog();
-  return localProducts.map((p) => ({ id: String(p.id) }));
+  const products = await getLiveCatalog();
+  return products.map((p) => ({ id: String(p.id) }));
 }
 
 export async function generateMetadata({ params }) {
@@ -84,10 +84,13 @@ export async function generateMetadata({ params }) {
 
 export default async function ProductViewPage({ params }) {
   const { id } = await params;
-  const allProducts = await getServerCatalog();
+  const allProducts = await getLiveCatalog();
   const product = await getServerProductById(id, allProducts);
 
   if (!product) {
+    const moved = findProductByLegacyId(id, allProducts);
+    // Temporary on purpose: the database may assign this number to a new product later.
+    if (moved) redirect(`/product-view/${moved.id}`);
     notFound();
   }
   const productSchema = buildProductJsonLd(product);
@@ -108,7 +111,7 @@ export default async function ProductViewPage({ params }) {
       <section className="bg-[#fbf9f6] border-b border-gray-100 py-5 sm:py-6">
         <div className="container mx-auto px-6 sm:px-8 lg:px-16 max-w-7xl flex items-center justify-between gap-4">
           <p className="text-[11px] font-bold tracking-[0.18em] uppercase text-[#5c6e61] truncate">
-            {product.category} • Eacyclic Official Store
+            {product.category} • Eacyclic Marketplace
           </p>
           <span className="text-[11px] font-semibold text-[#134e35] whitespace-nowrap">
             Cash on Delivery Available

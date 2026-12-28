@@ -1,10 +1,10 @@
-import { getServerCatalog, getCategoriesFromProducts } from '@/lib/catalog';
+import { getLiveCatalog, getCategoriesFromProducts } from '@/lib/catalog';
 import { SITE_URL, toAbsoluteUrl } from '@/lib/seo';
 
 export const revalidate = 3600;
 
 export default async function sitemap() {
-  const products = await getServerCatalog();
+  const products = await getLiveCatalog();
   const categories = getCategoriesFromProducts(products);
   const now = new Date();
 

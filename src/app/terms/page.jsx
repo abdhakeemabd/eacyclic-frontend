@@ -1,3 +1,4 @@
+import { LEGAL_DETAILS } from '@/data/businessInfo';
 import React from 'react';
 import Link from 'next/link';
 import JsonLd from '@/components/providers/JsonLd';
@@ -103,10 +104,11 @@ export default function TermsPage() {
               Consumer Protection (E-Commerce) Rules, 2020:
             </p>
             <ul className="list-disc pl-5 space-y-1">
-              <li><strong>Legal Entity Name:</strong> [To be updated]</li>
-              <li><strong>Registered Office Address:</strong> Edavannappara, Malappuram, Kerala, India [Add full street address &amp; pincode]</li>
-              <li><strong>GSTIN:</strong> [To be updated]</li>
-              <li><strong>Grievance Officer:</strong> [To be updated — full name &amp; designation]</li>
+              {LEGAL_DETAILS.map(([label, value]) => (
+                <li key={label}>
+                  <strong>{label}:</strong> {value}
+                </li>
+              ))}
               <li>
                 <strong>Customer Care / Grievance Contact:</strong>{' '}
                 <a href="mailto:eacyclic@gmail.com" className="text-[#134e35] font-semibold hover:underline">
