@@ -14,7 +14,7 @@ export default function FloatingWhatsApp() {
   if (['/checkout', '/cart'].includes(pathname)) return null;
 
   return (
-    <div className="fixed bottom-16 sm:bottom-20 right-4 sm:right-6 z-40 flex items-center gap-3 print:hidden">
+    <div className="fixed bottom-36 md:bottom-20 right-4 sm:right-6 z-30 flex items-center gap-3 print:hidden">
       <div
         className={`hidden sm:flex items-center bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-full shadow-md border border-gray-100 text-xs font-semibold text-gray-800 transition-all duration-300 ${
           isHovered ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-2 pointer-events-none'

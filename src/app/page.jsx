@@ -18,7 +18,7 @@ export const metadata = {
     absolute: 'Eacyclic – Official Online Shopping Store in Kerala & India',
   },
   description:
-    'Eacyclic (eacyclic.com) is your official online shopping store from Malappuram, Kerala for home decor, kitchen utilities, furniture, appliances, perfumes, jewellery, kids toys & everyday essentials with Cash on Delivery across India.',
+    'Eacyclic (eacyclic.com) is an online marketplace based in Malappuram, Kerala, connecting buyers with independent sellers across India for home decor, kitchen utilities, furniture, appliances, perfumes, jewellery, kids toys & everyday essentials with Cash on Delivery.',
   keywords: [
     'Eacyclic',
     'eacyclic.com',

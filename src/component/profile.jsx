@@ -213,9 +213,11 @@ function Profile() {
     });
   };
 
-  const handleAddToCartFromWishlist = (product) => {
-    addToCart(product, 1);
-    showSuccess('Added to Cart', `${product.title || product.name} has been added to your cart.`);
+  const handleAddToCartFromWishlist = async (product) => {
+    const res = await addToCart(product, 1);
+    if (res?.success) {
+      router.push('/cart');
+    }
   };
 
   const getGreeting = () => {

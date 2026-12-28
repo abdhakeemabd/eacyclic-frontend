@@ -16,8 +16,8 @@ export default function HomeBanner() {
     {
       id: 2,
       icon: ShieldCheck,
-      title: 'Shop with Confidence',
-      desc: 'Checked for quality before every single dispatch.'
+      title: 'Direct from Sellers',
+      desc: 'Independent sellers ship directly to your doorstep across India.'
     },
     {
       id: 3,
@@ -43,7 +43,7 @@ export default function HomeBanner() {
             {/* Left Copy Column */}
             <div className="lg:col-span-6 max-w-xl">
               <p className="text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-[#134e35] mb-4">
-                Eacyclic Store • Kerala &amp; India
+                Eacyclic Marketplace • Kerala &amp; India
               </p>
 
               <h1 className="text-4xl sm:text-5xl xl:text-[54px] font-semibold tracking-[-0.025em] text-[#14261c] leading-[1.12] mb-4">

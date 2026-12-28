@@ -80,8 +80,8 @@ export default function Faq() {
             <div className="p-4 rounded-2xl bg-[#fbf9f6] border border-gray-100 flex items-center gap-3">
               <ShieldCheck className="w-5 h-5 text-[#134e35] shrink-0" />
               <div className="text-xs">
-                <p className="font-bold text-gray-900">Verified Quality</p>
-                <p className="text-gray-500">Inspected before dispatch</p>
+                <p className="font-bold text-gray-900">Buyer Support</p>
+                <p className="text-gray-500">Order &amp; delivery help</p>
               </div>
             </div>
           </div>

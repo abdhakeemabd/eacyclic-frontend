@@ -96,18 +96,30 @@ export default function TermsPage() {
           </div>
 
           <div className="space-y-3">
-            <h2 className="text-xl font-bold text-[#14261c] font-serif">5. Contact &amp; Governing Law</h2>
+            <h2 className="text-xl font-bold text-[#14261c] font-serif">5. Marketplace Role &amp; Legal Disclosure</h2>
             <p>
-              These terms are governed by the laws of India. For any dispute or query, please reach
-              out to Eacyclic, Edavannappara, Malappuram, Kerala at{' '}
-              <a href="mailto:eacyclic@gmail.com" className="text-[#134e35] font-semibold hover:underline">
-                eacyclic@gmail.com
-              </a>{' '}
-              or{' '}
-              <a href="tel:+919846007257" className="text-[#134e35] font-semibold hover:underline">
-                +91 98460 07257
-              </a>
-              .
+              Eacyclic operates as an online marketplace connecting buyers with independent
+              sellers who list and ship products directly to customers. In accordance with India&apos;s
+              Consumer Protection (E-Commerce) Rules, 2020:
+            </p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li><strong>Legal Entity Name:</strong> [To be updated]</li>
+              <li><strong>Registered Office Address:</strong> Edavannappara, Malappuram, Kerala, India [Add full street address &amp; pincode]</li>
+              <li><strong>GSTIN:</strong> [To be updated]</li>
+              <li><strong>Grievance Officer:</strong> [To be updated — full name &amp; designation]</li>
+              <li>
+                <strong>Customer Care / Grievance Contact:</strong>{' '}
+                <a href="mailto:eacyclic@gmail.com" className="text-[#134e35] font-semibold hover:underline">
+                  eacyclic@gmail.com
+                </a>{' '}
+                |{' '}
+                <a href="tel:+919846007257" className="text-[#134e35] font-semibold hover:underline">
+                  +91 98460 07257
+                </a>
+              </li>
+            </ul>
+            <p>
+              These terms are governed by the laws of India.
             </p>
           </div>
         </article>

@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, ShoppingBag, Heart, User, Menu, X } from 'lucide-react';
+import { Search, ShoppingBag, Heart, User, X } from 'lucide-react';
 import { showConfirm } from '../utils/swalUtils';
 import { useCart } from '../context/CartContext';
 import { useUser } from '../context/UserContext';
@@ -16,7 +16,6 @@ export default function Header() {
   const { user, logout, isAuthenticated } = useUser();
   const { getCartItemCount, likes = [], openCartDrawer } = useCart();
   const { products = [] } = useProducts();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -107,17 +106,6 @@ export default function Header() {
       {/* 2. Main Navigation Bar */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-2xs transition-all print:hidden">
         <div className="container mx-auto px-5 sm:px-8 lg:px-16 h-16 sm:h-20 flex items-center justify-between">
-          {/* Mobile Menu Hamburger */}
-          <div className="md:hidden flex items-center">
-            <button
-              onClick={() => setMenuOpen(!menuOpen)}
-              className="p-2 text-gray-700 hover:text-black rounded-lg transition-colors cursor-pointer"
-              aria-label="Toggle navigation"
-            >
-              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
-
           {/* Brand Logo */}
           <Link href="/" className="shrink-0 flex items-center" aria-label="Eacyclic Home">
             <img src={resolveImgSrc(Logo)} alt="Eacyclic" className="h-11 sm:h-12 object-contain max-w-[140px]" />
@@ -128,6 +116,7 @@ export default function Header() {
             {[
               { label: 'Home', to: '/' },
               { label: 'Products', to: '/product' },
+              { label: 'Sell on Eacyclic', to: '/sell' },
               { label: 'Contact', to: '/contact' },
             ].map((item) => (
               <Link
@@ -302,38 +291,6 @@ export default function Header() {
                 </div>
               )}
             </div>
-          </div>
-        )}
-
-        {/* Mobile Navigation Drawer */}
-        {menuOpen && (
-          <div className="md:hidden border-t border-gray-100 bg-white px-6 py-4 space-y-2 animate-fadeIn">
-            {[
-              { label: 'Home', to: '/' },
-              { label: 'Products', to: '/product' },
-              { label: 'Contact', to: '/contact' },
-              { label: 'Shopping Bag', to: '/cart' },
-            ].map((item) => (
-              <Link
-                key={item.to}
-                href={item.to}
-                onClick={() => setMenuOpen(false)}
-                className="block py-2 text-sm font-semibold text-gray-800 hover:text-[#134e35]"
-              >
-                {item.label}
-              </Link>
-            ))}
-            {!isAuthenticated && (
-              <button
-                onClick={() => {
-                  setMenuOpen(false);
-                  setIsOtpModalOpen(true);
-                }}
-                className="w-full mt-2 py-2.5 text-center text-xs font-semibold bg-[#134e35] text-white rounded-full cursor-pointer"
-              >
-                Sign In with OTP
-              </button>
-            )}
           </div>
         )}
       </header>

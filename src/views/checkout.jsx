@@ -23,27 +23,38 @@ export default function Checkout() {
   const { user, isAuthenticated, saveUserAddress, deleteUserAddress, openAuthModal } = useUser();
   const { cart, clearCart, recordLocalOrder } = useCart();
   const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
-  
-  // Extract product, quantity or cart items from navigation state, with sessionStorage & Cart fallback
-  const checkoutState = typeof window !== 'undefined' ? (getCheckoutState() || {}) : {};
-  const { product, quantity = 1, cartItems } = checkoutState;
-  const [items, setItems] = useState(() => {
-    if (cartItems && cartItems.length > 0) return cartItems;
-    if (product) return [{ ...product, quantity }];
-    try {
-      const cached = sessionStorage.getItem('eacyclic_checkout_items');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+  const [hydrated, setHydrated] = useState(false);
+  const [items, setItems] = useState([]);
+
+  // Hydrate checkout items strictly on client after mount (prevents SSR hydration mismatch)
+  useEffect(() => {
+    const checkoutState = getCheckoutState() || {};
+    const { product, quantity = 1, cartItems } = checkoutState;
+    if (cartItems && cartItems.length > 0) {
+      setItems(cartItems);
+    } else if (product) {
+      setItems([{ ...product, quantity }]);
+    } else {
+      let resolved = [];
+      try {
+        const cached = sessionStorage.getItem('eacyclic_checkout_items');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 0) resolved = parsed;
+        }
+      } catch {
+        // Ignore storage read errors
       }
-    } catch {
-      // Ignore storage read errors
+      if (resolved.length === 0 && cart && cart.length > 0) {
+        resolved = cart;
+      }
+      setItems(resolved);
     }
-    if (cart && cart.length > 0) return cart;
-    return [];
-  });
+    setHydrated(true);
+  }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     if (items && items.length > 0) {
       try {
         sessionStorage.setItem('eacyclic_checkout_items', JSON.stringify(items));
@@ -51,7 +62,7 @@ export default function Checkout() {
         // Ignore storage write errors
       }
     }
-  }, [items]);
+  }, [items, hydrated]);
 
   // Saved Addresses from user profile
   const savedAddresses = Array.isArray(user?.saved_addresses) ? user.saved_addresses : [];
@@ -184,14 +195,21 @@ export default function Checkout() {
   }, [user?.email]);
 
   useEffect(() => {
+    if (!hydrated) return;
     if (items.length === 0) {
       router.replace('/product');
     } else if (!isAuthenticated) {
       openAuthModal();
     }
-  }, [items, isAuthenticated, router]);
+  }, [hydrated, items, isAuthenticated, router]);
 
-  if (items.length === 0) return null;
+  if (!hydrated || items.length === 0) {
+    return (
+      <div className="bg-[#fbf9f6] min-h-[70vh] flex items-center justify-center">
+        <div className="w-8 h-8 border-3 border-[#134e35] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
     return (
@@ -1023,17 +1041,24 @@ export default function Checkout() {
                   type="button"
                   onClick={handleSubmit}
                   disabled={isSubmitting}
-                  className="w-full bg-[#134e35] hover:bg-[#0e3a27] text-white font-semibold text-sm py-3.5 rounded-full shadow-sm transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+                  className="w-full bg-[#134e35] hover:bg-[#0e3a27] text-white font-semibold text-sm py-3.5 px-6 rounded-full shadow-sm hover:shadow-md transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-60 cursor-pointer"
                 >
                   {isSubmitting ? (
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <>
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" />
+                      <span>Placing order...</span>
+                    </>
                   ) : (
-                    `Place Order (Cash on Delivery) • ₹${total.toLocaleString('en-IN')}`
+                    <>
+                      <span>Place Order</span>
+                      <span className="opacity-60">•</span>
+                      <span className="font-bold">₹{total.toLocaleString('en-IN')}</span>
+                    </>
                   )}
                 </button>
-                <p className="text-[11px] text-gray-400 text-center mt-3 flex items-center justify-center gap-1">
-                  <Lock className="w-3 h-3 text-gray-400" />
-                  <span>Safe & Secure 256-bit SSL encrypted checkout</span>
+                <p className="text-[11px] text-gray-400 text-center mt-3 flex items-center justify-center gap-1.5 whitespace-nowrap">
+                  <Lock className="w-3 h-3 text-gray-400 shrink-0" />
+                  <span>Safe &amp; secure SSL checkout</span>
                 </p>
               </div>
             </div>

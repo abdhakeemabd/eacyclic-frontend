@@ -27,7 +27,7 @@ const nextConfig = {
         ],
       },
       {
-        source: '/(about|contact|faq|privacy-policy|terms|shipping-policy|return-policy)',
+        source: '/(about|contact|faq|sell|privacy-policy|terms|shipping-policy|return-policy)',
         headers: [
           {
             key: 'Cache-Control',

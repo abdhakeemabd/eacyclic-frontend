@@ -25,7 +25,7 @@ export const metadata = {
     template: '%s | Eacyclic',
   },
   description:
-    'Eacyclic (eacyclic.com) is an Indian online shopping store based in Malappuram, Kerala for home decor, kitchen utilities, furniture, appliances, perfumes, jewellery & everyday essentials with Cash on Delivery across India.',
+    'Eacyclic (eacyclic.com) is an online marketplace based in Malappuram, Kerala, connecting buyers with independent sellers across India for home decor, kitchen utilities, furniture, appliances, perfumes, jewellery & everyday essentials with Cash on Delivery.',
   applicationName: SITE_NAME,
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
