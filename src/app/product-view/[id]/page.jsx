@@ -37,7 +37,7 @@ export async function generateMetadata({ params }) {
   }
 
   const price = Math.round(Number(product.offerPrice ?? product.price ?? 0));
-  const title = `${product.name} – Buy Online at Best Price in India`;
+  const title = product.name;
   const description = buildProductDescription(product);
   const keywords = buildProductKeywords(product);
   const canonical = `${SITE_URL}/product-view/${product.id}`;

@@ -17,7 +17,7 @@ export default function robots() {
           '/terms',
           '/shipping-policy',
           '/return-policy',
-          '/sell',
+          // '/sell',
         ],
         disallow: [
           '/admin',

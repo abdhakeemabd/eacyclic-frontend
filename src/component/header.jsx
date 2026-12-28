@@ -116,7 +116,7 @@ export default function Header() {
             {[
               { label: 'Home', to: '/' },
               { label: 'Products', to: '/product' },
-              { label: 'Sell on Eacyclic', to: '/sell' },
+              // { label: 'Sell on Eacyclic', to: '/sell' },
               { label: 'Contact', to: '/contact' },
             ].map((item) => (
               <Link

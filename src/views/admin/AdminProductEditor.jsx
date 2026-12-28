@@ -72,6 +72,8 @@ function AdminProductEditor() {
   // Form State
   const [formData, setFormData] = useState({
     title: '',
+    brand: '',
+    gtin: '',
     description: '',
     price: '',
     oldPrice: '',
@@ -129,6 +131,8 @@ function AdminProductEditor() {
 
           setFormData({
             title: found.title || found.name || '',
+            brand: found.brand || '',
+            gtin: found.gtin || '',
             description: found.description || found.content || '',
             price: existingPrice,
             oldPrice: existingMrp !== '' ? existingMrp : (existingPrice ? Math.round(Number(existingPrice) * 1.2) : ''),
@@ -520,6 +524,8 @@ function AdminProductEditor() {
       const payload = {
         name: formData.title.trim(),
         title: formData.title.trim(),
+        brand: (formData.brand || '').trim(),
+        gtin: (formData.gtin || '').trim(),
         description: formData.description || '',
         price: baseSellingPrice,
         offerPrice: baseSellingPrice,
@@ -1388,6 +1394,36 @@ function AdminProductEditor() {
                     onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
                     className="w-full pl-8 pr-3 py-2 bg-background border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground text-sm outline-none"
                     placeholder="25"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-border/60 space-y-3">
+                <p className="text-[11px] uppercase font-bold text-muted-foreground tracking-wider">
+                  Brand &amp; Barcode (SEO)
+                </p>
+                <div>
+                  <label className="text-xs font-bold text-muted-foreground mb-1 block">
+                    Brand Name (optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.brand}
+                    onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
+                    className="w-full px-3 py-2 bg-background border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground text-sm outline-none"
+                    placeholder="Actual product brand (if any)"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-muted-foreground mb-1 block">
+                    GTIN / Barcode (optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.gtin}
+                    onChange={(e) => setFormData({ ...formData, gtin: e.target.value })}
+                    className="w-full px-3 py-2 bg-background border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground text-sm outline-none"
+                    placeholder="EAN / UPC / GTIN-13 digits"
                   />
                 </div>
               </div>

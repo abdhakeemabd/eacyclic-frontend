@@ -106,6 +106,8 @@ export function normalizeProduct(p, fallbackIdx = 0) {
       : null;
 
   const name = sanitizeProductText(p.name || p.title || 'Product');
+  const brand = sanitizeProductText(p.brand || '');
+  const gtin = String(p.gtin || '').trim();
   const description = sanitizeProductText(p.description || p.content || '');
   const content = sanitizeProductText(p.content || '');
   const category = normalizeCategory(p.category);
@@ -127,6 +129,8 @@ export function normalizeProduct(p, fallbackIdx = 0) {
     id: p.id != null ? String(p.id) : String(fallbackIdx + 1),
     name,
     title: name,
+    brand,
+    gtin,
     description,
     content,
     category,
@@ -212,6 +216,8 @@ function mergeRemoteWithLocal(remoteProducts) {
       ...matched,
       ...fp,
       name: resolvedName,
+      brand: sanitizeProductText(fp.brand || matched?.brand || ''),
+      gtin: String(fp.gtin || matched?.gtin || '').trim(),
       description: sanitizeProductText(fp.description || matched?.description || ''),
       category: normalizeCategory(fp.category || matched?.category),
       image_url: resolvedImage,

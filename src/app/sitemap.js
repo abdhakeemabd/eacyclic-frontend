@@ -63,12 +63,13 @@ export default async function sitemap() {
       changeFrequency: 'monthly',
       priority: 0.6,
     },
-    {
-      url: `${SITE_URL}/sell`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
+    // Temporarily hidden
+    // {
+    //   url: `${SITE_URL}/sell`,
+    //   lastModified: now,
+    //   changeFrequency: 'monthly',
+    //   priority: 0.7,
+    // },
   ];
 
   const categoryRoutes = categories.map((cat) => ({

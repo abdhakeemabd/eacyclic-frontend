@@ -1,3 +1,15 @@
+import { notFound } from 'next/navigation';
+
+export const metadata = {
+  title: 'Page Not Found',
+  robots: { index: false, follow: false },
+};
+
+export default function SellPage() {
+  notFound();
+}
+
+/* Temporarily hidden — uncomment to restore the /sell page
 import React from 'react';
 import Link from 'next/link';
 import { Store, Truck, FileCheck2, ShieldCheck } from 'lucide-react';
@@ -131,3 +143,4 @@ export default function SellPage() {
     </main>
   );
 }
+*/

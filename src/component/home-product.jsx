@@ -250,6 +250,7 @@ export default function HomeProduct({ initialProducts = null }) {
               <p className="text-xs sm:text-sm text-[#4e5b52] leading-relaxed max-w-2xl">
                 <strong>Eacyclic</strong> is an online marketplace based in Edavannappara, Malappuram, Kerala, connecting buyers with independent sellers across India — offering home utilities, furniture, decor, indoor plants, traditional jewellery, and daily essentials with Cash on Delivery and 7-day return support.
               </p>
+              {/* Temporarily hidden
               <div className="pt-2">
                 <Link
                   href="/sell"
@@ -259,6 +260,7 @@ export default function HomeProduct({ initialProducts = null }) {
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
+              */}
             </div>
 
             <div className="lg:col-span-5 grid grid-cols-3 gap-3 sm:gap-4">
