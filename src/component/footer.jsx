@@ -110,11 +110,13 @@ export default function Footer() {
                 Policies
               </h4>
               <ul className="space-y-2 text-xs sm:text-sm text-gray-600">
+                {/* Temporarily hidden
                 <li>
                   <Link href="/sell" className="hover:text-[#134e35] transition-colors font-semibold text-[#134e35]">
                     Sell on Eacyclic
                   </Link>
                 </li>
+                */}
                 <li>
                   <Link href="/privacy-policy" className="hover:text-[#134e35] transition-colors">
                     Privacy policy

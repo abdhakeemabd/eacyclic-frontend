@@ -77,10 +77,6 @@ export const JEWELLERY_FINISHES = ['Panchaloha Gold', 'Antique Copper', 'Rose Go
 export const PLANT_SIZES = ['Small (with Pot)', 'Medium (with Pot)', 'Large (with Planter)'];
 export const PLANT_FINISHES = ['Terracotta Pot', 'White Ceramic', 'Matte Black'];
 
-// General Universal Fallback Variants
-export const GENERAL_SIZES = ['Standard', 'Deluxe Edition'];
-export const GENERAL_FINISHES = ['Classic', 'Premium'];
-
 export const SIZE_LABELS = {
   'S': 'S (Small)',
   'M': 'M (Medium)',

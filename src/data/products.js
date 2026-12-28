@@ -263,7 +263,7 @@ export const products = [
             "Easy to Order",
             "100% Quality Assurance"
         ],
-        description: "Plain X Wooden Dining Chair features a strong solid wood frame with a stylish cross-back design that adds both support and visual appeal. The smooth slatted seat ensures comfortable seating, while the sturdy legs provide long-lasting stability. Finished in a rich wood tone, this chair is ideal for dining spaces, cafes, and modern interiors, blending durability with timeless design.",
+        description: "Crafted in solid Akeshya wood with a premium finish, this edition of the Plain X Wooden Dining Chair pairs a supportive cross-back frame with a smooth slatted seat and sturdy legs for everyday dining and modern interiors.",
         subDescription: "Special Akeshya edition with a premium finish. The cross-back design provides superior stability and comfort for any dining setup.",
         subContent: "Premium Akeshya Wood | Durable Structure | Stylish Design"
     },
@@ -865,7 +865,7 @@ export const products = [
             "Easy to Order",
             "100% Quality Assurance"
         ],
-        description: "A fresh fruity fragrance with a vibrant and uplifting feel."
+        description: "Refresh 35 ml sample bottle with a light, fruity scent made for trying out daily wear or keeping in a travel bag."
     },
     {
         id: "66",
@@ -928,7 +928,7 @@ export const products = [
             "Easy to Order",
             "100% Quality Assurance"
         ],
-        description: "A fresh fruity fragrance with a vibrant and uplifting feel."
+        description: "Compact 10 ml pocket size of Refresh perfume, offering a bright fruity fragrance that fits easily in a pocket or handbag."
     },
     {
         id: "69",
@@ -949,7 +949,7 @@ export const products = [
             "Easy to Order",
             "100% Quality Assurance"
         ],
-        description: "A fresh fruity fragrance with a vibrant and uplifting feel."
+        description: "Full-size 100 ml bottle of Refresh perfume with a light, crisp fruity scent suited for regular home and office use."
     },
     {
         id: "70",

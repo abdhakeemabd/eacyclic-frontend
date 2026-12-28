@@ -137,7 +137,28 @@ export function buildProductKeywords(product) {
 }
 
 /**
- * Build a compelling meta description (140-165 chars) with price, brand, and COD signal.
+ * Truncate text cleanly at a word or sentence boundary so search snippets never cut mid-word.
+ */
+function truncateAtWord(text, maxLength) {
+  const clean = sanitizeProductText(text);
+  if (!clean || clean.length <= maxLength) return clean;
+  const limit = Math.max(0, maxLength - 3);
+  const sliced = clean.slice(0, limit + 1);
+  // Prefer ending at a sentence boundary if one falls in the last 40% of the budget
+  const lastSentence = Math.max(sliced.lastIndexOf('. '), sliced.lastIndexOf('! '), sliced.lastIndexOf('? '));
+  if (lastSentence >= Math.floor(maxLength * 0.6)) {
+    return sliced.slice(0, lastSentence + 1).trim();
+  }
+  const lastSpace = sliced.lastIndexOf(' ');
+  let cut = lastSpace > 0 ? sliced.slice(0, lastSpace) : clean.slice(0, limit);
+  cut = cut.replace(/[,;:\-–—\s]+$/, '');
+  cut = cut.replace(/\s+(?:a|an|the|in|on|at|to|for|of|with|and|or|by|from|as|is)$/i, '').replace(/[,;:\-–—\s]+$/, '');
+  return `${cut}...`;
+}
+
+/**
+ * Build a compelling meta description (~145-160 chars) ending on a clean word/sentence
+ * boundary, with accurate price, shipping, and COD details.
  */
 export function buildProductDescription(product) {
   if (!product) {
@@ -147,14 +168,28 @@ export function buildProductDescription(product) {
   const category = normalizeCategory(product.category);
   const price = Math.round(Number(product.offerPrice ?? product.price ?? 0));
   const rawDesc = sanitizeProductText(product.description || product.content || '');
-  const priceText = price > 0 ? ` at ₹${price.toLocaleString('en-IN')}` : '';
+  const hasFreeShipping = product.freeShipping !== false;
+  const pricePart = price > 0 ? `₹${price.toLocaleString('en-IN')}` : '';
+  const suffix = pricePart
+    ? hasFreeShipping
+      ? ` ${pricePart} with free delivery & Cash on Delivery across India.`
+      : ` ${pricePart} with Cash on Delivery across India.`
+    : hasFreeShipping
+    ? ' Free delivery & Cash on Delivery across India.'
+    : ' Cash on Delivery across India.';
 
-  if (rawDesc && rawDesc.length >= 50 && rawDesc.toLowerCase() !== name.toLowerCase()) {
-    const snippet = rawDesc.length > 125 ? `${rawDesc.slice(0, 122).trim()}...` : rawDesc;
-    return `Buy ${name}${priceText} on Eacyclic. ${snippet} Cash on Delivery & 7-day returns across Kerala & India.`.slice(0, 165);
+  const maxTotal = 160;
+  if (rawDesc && rawDesc.length >= 40 && rawDesc.toLowerCase() !== name.toLowerCase()) {
+    const budget = maxTotal - suffix.length;
+    if (budget >= 65) {
+      const snippet = truncateAtWord(rawDesc, budget);
+      return `${snippet}${suffix}`;
+    }
   }
 
-  return `Buy ${name} (${category})${priceText} online at Eacyclic (eacyclic.com). Cash on Delivery, free shipping & 7-day easy returns across Kerala and India.`.slice(0, 165);
+  const shippingPhrase = hasFreeShipping ? 'free delivery, ' : '';
+  const fallback = `Buy ${name} (${category})${pricePart ? ` at ${pricePart}` : ''} on Eacyclic. ${shippingPhrase}Cash on Delivery & 7-day returns across India.`;
+  return truncateAtWord(fallback, maxTotal);
 }
 
 /**
@@ -257,6 +292,21 @@ export function buildProductJsonLd(product) {
   const desc = buildProductDescription(product);
   const stockCount = Number(product.stock ?? product.count ?? 10);
 
+  const rawBrand = sanitizeProductText(product.brand || '');
+  const rawGtin = String(product.gtin || '').replace(/\D/g, '');
+  const gtinField =
+    rawGtin.length === 8
+      ? { gtin8: rawGtin }
+      : rawGtin.length === 12
+      ? { gtin12: rawGtin }
+      : rawGtin.length === 13
+      ? { gtin13: rawGtin }
+      : rawGtin.length === 14
+      ? { gtin14: rawGtin }
+      : product.gtin && String(product.gtin).trim()
+      ? { gtin: String(product.gtin).trim() }
+      : {};
+
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -266,10 +316,15 @@ export function buildProductJsonLd(product) {
     image: images.length > 0 ? images : [DEFAULT_IMAGE],
     sku: `EACY-${product.id}`,
     mpn: `EACY-${product.id}`,
-    brand: {
-      '@type': 'Brand',
-      name: SITE_NAME,
-    },
+    ...gtinField,
+    ...(rawBrand
+      ? {
+          brand: {
+            '@type': 'Brand',
+            name: rawBrand,
+          },
+        }
+      : {}),
     offers: {
       '@type': 'Offer',
       url: `${SITE_URL}/product-view/${product.id}`,
