@@ -77,6 +77,11 @@ const nextConfig = {
         destination: 'https://eacyclic.com/:path*',
         statusCode: 301,
       },
+      {
+        source: '/sell',
+        destination: '/contact',
+        statusCode: 302,
+      },
     ];
   },
   async rewrites() {
