@@ -1,9 +1,9 @@
 import React from 'react';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import ProductDetails from '@/component/product-details';
 import RelatedProduct from '@/component/related-product';
 import JsonLd from '@/components/providers/JsonLd';
-import { findProductByLegacyId, getLiveCatalog, getServerProductById } from '@/lib/catalog';
+import { getLiveCatalog, getServerProductById } from '@/lib/catalog';
 import {
   SITE_URL,
   toAbsoluteUrl,
@@ -13,7 +13,7 @@ import {
   buildBreadcrumbJsonLd,
 } from '@/lib/seo';
 
-export const revalidate = 1800;
+export const revalidate = 300;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
@@ -88,9 +88,6 @@ export default async function ProductViewPage({ params }) {
   const product = await getServerProductById(id, allProducts);
 
   if (!product) {
-    const moved = findProductByLegacyId(id, allProducts);
-    // Temporary on purpose: the database may assign this number to a new product later.
-    if (moved) redirect(`/product-view/${moved.id}`);
     notFound();
   }
   const productSchema = buildProductJsonLd(product);

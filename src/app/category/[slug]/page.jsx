@@ -12,7 +12,7 @@ import {
   buildItemListJsonLd,
 } from '@/lib/seo';
 
-export const revalidate = 1800;
+export const revalidate = 300;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {

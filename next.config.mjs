@@ -1,3 +1,23 @@
+// Old product links that were published with IDs 28 higher than the database
+// (/product-view/85 is product 57). Old IDs 29-57 and 60 are missing on purpose: they
+// belong to real products. The database never assigns IDs up to 100 to new products
+// (backend migration 0014), so these redirects are safe to keep forever.
+const OLD_PRODUCT_IDS = [58, ...Array.from({ length: 25 }, (_, i) => 61 + i)];
+
+const oldProductRedirects = [
+  ...OLD_PRODUCT_IDS.map((oldId) => ({
+    source: `/product-view/${oldId}`,
+    destination: `/product-view/${oldId - 28}`,
+    statusCode: 301,
+  })),
+  // This ring set is no longer sold.
+  {
+    source: '/product-view/59',
+    destination: '/category/traditional-jewellery',
+    statusCode: 301,
+  },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
@@ -78,6 +98,7 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      ...oldProductRedirects,
       {
         source: '/:path*',
         has: [
