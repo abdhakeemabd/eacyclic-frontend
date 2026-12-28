@@ -1,12 +1,12 @@
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 
 export const metadata = {
-  title: 'Page Not Found',
+  title: 'Sell on Eacyclic',
   robots: { index: false, follow: false },
 };
 
 export default function SellPage() {
-  notFound();
+  redirect('/contact');
 }
 
 /* Temporarily hidden — uncomment to restore the /sell page
