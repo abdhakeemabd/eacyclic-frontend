@@ -10,7 +10,7 @@ import { useUser } from '@/context/UserContext';
 export default function MobileBottomNav() {
   const pathname = usePathname() || '/';
   const router = useRouter();
-  const { getCartItemCount, likes = [], openCartDrawer, isDrawerOpen } = useCart();
+  const { getCartItemCount, likes = [] } = useCart();
   const { isAuthenticated, openAuthModal } = useUser();
 
   const cartCount = getCartItemCount();
@@ -20,43 +20,36 @@ export default function MobileBottomNav() {
     {
       name: 'Home',
       icon: Home,
-      active: !isDrawerOpen && pathname === '/',
+      active: pathname === '/',
       onClick: () => router.push('/'),
     },
     {
       name: 'Shop',
       icon: ShoppingBag,
       active:
-        !isDrawerOpen &&
-        (pathname === '/product' ||
-          pathname.startsWith('/category/') ||
-          pathname.startsWith('/product-view/')),
+        pathname === '/product' ||
+        pathname.startsWith('/category/') ||
+        pathname.startsWith('/product-view/'),
       onClick: () => router.push('/product'),
     },
     {
       name: 'Bag',
       icon: ShoppingCart,
       badge: cartCount,
-      active: isDrawerOpen || pathname === '/cart' || pathname === '/checkout',
-      onClick: () => {
-        if (pathname === '/cart' || pathname === '/checkout') {
-          router.push('/cart');
-        } else {
-          openCartDrawer();
-        }
-      },
+      active: pathname === '/cart' || pathname === '/checkout',
+      onClick: () => router.push('/cart'),
     },
     {
       name: 'Saved',
       icon: Heart,
       badge: wishlistCount,
-      active: !isDrawerOpen && pathname === '/wishlist',
+      active: pathname === '/wishlist',
       onClick: () => router.push(isAuthenticated ? '/profile?tab=wishlist' : '/wishlist'),
     },
     {
       name: 'Profile',
       icon: User,
-      active: !isDrawerOpen && (pathname === '/profile' || pathname.startsWith('/orders')),
+      active: pathname === '/profile' || pathname.startsWith('/orders'),
       onClick: () => {
         if (isAuthenticated) {
           router.push('/profile');

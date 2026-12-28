@@ -14,7 +14,7 @@ import { resolveImgSrc } from '@/lib/seo';
 
 export default function Header() {
   const { user, logout, isAuthenticated } = useUser();
-  const { getCartItemCount, likes = [], openCartDrawer } = useCart();
+  const { getCartItemCount, likes = [] } = useCart();
   const { products = [] } = useProducts();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
@@ -159,10 +159,9 @@ export default function Header() {
               )}
             </Link>
 
-            <button
-              type="button"
-              onClick={openCartDrawer}
-              className="p-2 text-gray-700 hover:text-[#134e35] hover:bg-[#f0f4f1] rounded-full transition-colors relative cursor-pointer"
+            <Link
+              href="/cart"
+              className="p-2 text-gray-700 hover:text-[#134e35] hover:bg-[#f0f4f1] rounded-full transition-colors relative"
               aria-label="Open Bag"
             >
               <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -171,7 +170,7 @@ export default function Header() {
                   {cartCount}
                 </span>
               )}
-            </button>
+            </Link>
 
             {isAuthenticated ? (
               <div className="relative" ref={userMenuRef}>
