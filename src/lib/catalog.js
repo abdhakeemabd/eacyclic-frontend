@@ -180,23 +180,6 @@ export function getLocalCatalog() {
   return sortNewestFirst(normalizedLocalProducts);
 }
 
-// The bundled list used to be numbered 28 higher than the database, and those
-// links were published (e.g. /product-view/85 for product 57).
-const LEGACY_ID_OFFSET = 28;
-const LEGACY_ID_MAX = 85;
-
-/**
- * Current product for an old, no longer valid product link. Only call this once the
- * ID is known not to exist, so a new product that reuses the number always wins.
- */
-export function findProductByLegacyId(id, catalog) {
-  const legacyId = Number(id);
-  if (!Number.isInteger(legacyId) || legacyId <= LEGACY_ID_OFFSET || legacyId > LEGACY_ID_MAX) {
-    return null;
-  }
-  return catalog.find((p) => String(p.id) === String(legacyId - LEGACY_ID_OFFSET)) || null;
-}
-
 /**
  * Correct items saved in a browser (cart/wishlist) while pages carried the old IDs.
  * Items from the live API have created_at and are already right.
@@ -282,8 +265,8 @@ function mergeRemoteWithLocal(remoteProducts) {
 // Module-level in-memory SWR cache + single-flight request deduplication
 // Prevents thundering-herd calls to Django under concurrent traffic and keeps
 // SSR responses sub-100ms on small/free hosting plans.
-const CACHE_FRESH_MS = 10 * 60 * 1000; // 10 min fresh
-const CACHE_STALE_MS = 60 * 60 * 1000; // 60 min stale-while-revalidate
+const CACHE_FRESH_MS = 60 * 1000; // 1 min fresh
+const CACHE_STALE_MS = 5 * 60 * 1000; // 5 min stale-while-revalidate
 let cachedCatalog = null;
 let cachedCatalogIsFallback = false;
 let cacheTimestamp = 0;
@@ -303,7 +286,7 @@ async function fetchApi(path) {
   try {
     const res = await fetch(`${API_BASE_URL}${path}`, {
       signal: controller.signal,
-      next: { revalidate: 1800 },
+      next: { revalidate: 300 },
       headers: { Accept: 'application/json' },
     });
     return { status: res.status, data: res.ok ? await res.json() : null };
